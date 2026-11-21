@@ -11,6 +11,7 @@
     "setup:richmenu:image": "node scripts/generate-richmenu-image.js",
     "setup:richmenu": "node scripts/setup-richmenu.js",
     "seed:local": "node scripts/seed-local.js",
+    "replay:webhook": "node scripts/replay-webhook.js",
     "health": "node -e \"fetch(process.env.APP_URL+'/api/health').then(r=>r.json()).then(j=>console.log(JSON.stringify(j,null,2)))\""
   },
   "dependencies": {
