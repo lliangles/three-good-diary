@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.vercel/
+.env
+.env.local
+.env.*.local
+.DS_Store
+Thumbs.db
+*.log
+
+# 報名個資、親簽切結書與證件掃描檔嚴禁提交至 Git
+執行架構與報名文件/個人證件與簽署檔/
+*身分證*
+*學生證*
+*在學證明*
+*已簽*
+*親簽*
+
