@@ -34,6 +34,8 @@ npm run dev
 
 開啟 `http://localhost:5173/?demo=1`（或在 `.env` 設 `VITE_DEMO_MODE=true`），即可在一般瀏覽器體驗完整匿名預覽資料（三好月曆、4 階蓮花、雷達圖、每週圖卡下載、共好夥伴送暖）。
 
+**（選用）同時啟動後端 Serverless 以驗證真實資料流**：另開一個終端機執行 `npm run dev:api`（底層呼叫 `vercel dev --listen 3000`，需先 `npm i -g vercel` 與 `.env.local` 備妥 Supabase／Gemini 金鑰）。此時 Vite dev server 會自動將 `/api/*` 代理到後端，可直接驗證真實 API 回應。若需塞入測試資料：`npm run seed:local` 會在 Supabase 寫入 2 位匿名 DEMO 使用者與 6 天感恩日記（`line_user_id` 開頭為 `U_DEMO_`，可重複執行）。
+
 ### 步驟 2：建立 Supabase 資料庫
 
 1. 前往 [Supabase](https://supabase.com/) 建立免費專案。
@@ -54,7 +56,15 @@ npm run dev
    * 開啟 **Use webhook**，Webhook URL 填入 `https://<你的Vercel網域>/api/webhook`。
    * 開啟 **Allow bot to join group chats**（啟用群組共好模式）。
    * 關閉系統預設的 **Auto-reply messages**。
-3. 建議建立 3 格 Rich Menu：
+3. 建立 3 格 Rich Menu（**本專案提供一鍵部署腳本，兩行指令搞定**）：
+   ```bash
+   # 一、產生預設 Rich Menu 底圖（SVG 一律輸出；若已安裝 sharp 會同時輸出 PNG，否則依指引手動轉檔）
+   npm run setup:richmenu:image
+
+   # 二、呼叫 LINE Messaging API 建立選單、上傳底圖並設為預設
+   npm run setup:richmenu
+   ```
+   執行前請確認 `.env.local` 已填妥 `LINE_CHANNEL_ACCESS_TOKEN` 與 `LIFF_ID`。腳本會自動完成「建立 Rich Menu → 上傳 `assets/richmenu.png` → 設為所有使用者預設」三步驟。對應格子動作：
    * 左格（Message）：`我想寫今天的感恩日記`
    * 中格（URI）：`https://liff.line.me/<你的LIFF_ID>`
    * 右格（URI）：`https://liff.line.me/<你的LIFF_ID>/friends`
@@ -64,6 +74,18 @@ npm run dev
 1. 將本專案 Push 到 GitHub，並於 [Vercel](https://vercel.com/) 匯入該 repo（Framework Preset：`Vite`）。
 2. 至 Vercel 專案的 **Settings → Environment Variables**，參考 `.env.example` 填入所有前端（`VITE_*`）與後端環境變數（記得將 `VITE_DEMO_MODE` 設為 `false`）。
 3. 部署完成後，將正式網址 `https://<你的Vercel網域>` 填回 LINE Login 的 **LIFF Endpoint URL**，並將 `https://<你的Vercel網域>/api/webhook` 填回 Messaging API 的 **Webhook URL** 按 Verify 驗證。
+
+---
+
+### 步驟 6：部署後自檢（評審／維運用）
+
+部署完成後，開啟 `https://<你的Vercel網域>/api/health` 即可一次驗證：
+* 10 個關鍵環境變數是否設定（僅回傳是否 set 與頭尾各 4 碼預覽，不外洩金鑰）
+* Supabase 連線狀態與 `users` 表可讀性、往返延遲
+* Gemini API Key 是否可通（走免計費的 `models.get` 端點）
+* `data/quotes.json` 是否成功載入 40 句法語語料
+
+若全部通過會回傳 HTTP 200；任一失敗則回 HTTP 503 並於 JSON 指出故障欄位。
 
 ---
 

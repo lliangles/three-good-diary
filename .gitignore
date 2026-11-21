@@ -16,3 +16,7 @@ Thumbs.db
 *已簽*
 *親簽*
 
+# 機密金鑰與本機密碼本（*.local.md 一律不推上遠端）
+*.local.md
+*-secrets.md
+
