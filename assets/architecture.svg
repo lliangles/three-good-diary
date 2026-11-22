@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  三好感恩共好日記｜系統架構圖（1600×900）
+  將於作品說明書第 2、3、4 節使用
+  原則：
+    - 以隱私邊界為核心視覺（日記原文只在 Supabase + API 層，群組與好友層只見徽章）
+    - 由左至右：LINE 使用層 → Vercel Serverless 層 → 第三方 AI / 資料層
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900"
+     font-family="PingFang TC, Noto Sans TC, Microsoft JhengHei, sans-serif">
+  <defs>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFBEB"/>
+      <stop offset="1" stop-color="#F0FDF4"/>
+    </linearGradient>
+    <linearGradient id="line-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#06C755"/>
+      <stop offset="1" stop-color="#05A848"/>
+    </linearGradient>
+    <linearGradient id="vercel-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1F2937"/>
+      <stop offset="1" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="supa-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3ECF8E"/>
+      <stop offset="1" stop-color="#249361"/>
+    </linearGradient>
+    <linearGradient id="gemini-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4285F4"/>
+      <stop offset="1" stop-color="#1A73E8"/>
+    </linearGradient>
+    <linearGradient id="gold-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FBBF24"/>
+      <stop offset="1" stop-color="#D97706"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#D97706"/>
+    </marker>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#6B7280"/>
+    </marker>
+  </defs>
+
+  <!-- 背景 -->
+  <rect width="1600" height="900" fill="url(#bg-grad)"/>
+
+  <!-- 標題 -->
+  <text x="800" y="54" text-anchor="middle" font-size="34" font-weight="900" fill="#78350F">三好感恩共好日記｜系統架構</text>
+  <text x="800" y="86" text-anchor="middle" font-size="18" fill="#92400E">LINE OA / LIFF 前端 ─ Vercel Serverless 後端 ─ Supabase 隱私資料層 ─ Gemini 2.5 Flash 多模態 AI</text>
+
+  <!-- 三大分區標題 -->
+  <text x="220" y="140" text-anchor="middle" font-size="18" font-weight="900" fill="#065F46">① 使用者互動層</text>
+  <text x="800" y="140" text-anchor="middle" font-size="18" font-weight="900" fill="#1F2937">② 零冷啟動 Serverless 後端</text>
+  <text x="1380" y="140" text-anchor="middle" font-size="18" font-weight="900" fill="#1D4ED8">③ 隱私 + AI 智能層</text>
+
+  <!-- 左區：LINE 使用層 -->
+  <rect x="80" y="170" width="280" height="620" rx="24" fill="#FFFFFF" stroke="#06C755" stroke-width="2"/>
+  <rect x="80" y="170" width="280" height="56" rx="24" fill="url(#line-grad)"/>
+  <text x="220" y="207" text-anchor="middle" font-size="22" font-weight="900" fill="#FFFFFF">LINE 生態系</text>
+
+  <g font-size="14" fill="#1F2937">
+    <!-- OA 私訊 -->
+    <rect x="104" y="248" width="232" height="94" rx="14" fill="#F0FDF4" stroke="#10B981" stroke-width="1.5"/>
+    <text x="220" y="272" text-anchor="middle" font-size="15" font-weight="900" fill="#065F46">① 私訊打卡（個人）</text>
+    <text x="220" y="293" text-anchor="middle">文字／語音／Quick Reply</text>
+    <text x="220" y="313" text-anchor="middle" fill="#92400E">暖心回應 + 法語卡</text>
+    <text x="220" y="331" text-anchor="middle" font-size="11" fill="#6B7280">/demo 評審模式</text>
+
+    <!-- LIFF -->
+    <rect x="104" y="356" width="232" height="100" rx="14" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
+    <text x="220" y="380" text-anchor="middle" font-size="15" font-weight="900" fill="#92400E">② LIFF 視覺化</text>
+    <text x="220" y="400" text-anchor="middle">三好月曆・蓮花階段</text>
+    <text x="220" y="418" text-anchor="middle">雷達圖・週回顧圖卡</text>
+    <text x="220" y="436" text-anchor="middle" fill="#065F46">共好夥伴燈號頁</text>
+
+    <!-- Group -->
+    <rect x="104" y="470" width="232" height="90" rx="14" fill="#F0FDF4" stroke="#10B981" stroke-width="1.5"/>
+    <text x="220" y="494" text-anchor="middle" font-size="15" font-weight="900" fill="#065F46">③ 群組共好</text>
+    <text x="220" y="515" text-anchor="middle">加入共好 / 今日進度</text>
+    <text x="220" y="534" text-anchor="middle" font-size="12" fill="#B91C1C">僅顯示三好徽章・絕不洩日記</text>
+
+    <!-- Rich Menu -->
+    <rect x="104" y="574" width="232" height="70" rx="14" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5"/>
+    <text x="220" y="598" text-anchor="middle" font-size="15" font-weight="900" fill="#78350F">④ Rich Menu（3 格）</text>
+    <text x="220" y="620" text-anchor="middle" font-size="12">寫感恩・日曆・共好夥伴</text>
+
+    <!-- Cheer -->
+    <rect x="104" y="658" width="232" height="100" rx="14" fill="#FDF2F8" stroke="#DB2777" stroke-width="1.5"/>
+    <text x="220" y="682" text-anchor="middle" font-size="15" font-weight="900" fill="#9D174D">⑤ 給人歡喜 / 輕輕拍拍</text>
+    <text x="220" y="702" text-anchor="middle">LINE Push 推播</text>
+    <text x="220" y="720" text-anchor="middle" font-size="12">每日節流 1 次 / 20:00 後</text>
+    <text x="220" y="740" text-anchor="middle" font-size="11" fill="#6B7280">cheer_logs 唯一約束保證</text>
+  </g>
+
+  <!-- 中區：Vercel Serverless -->
+  <rect x="460" y="170" width="680" height="620" rx="24" fill="#FFFFFF" stroke="#111827" stroke-width="2"/>
+  <rect x="460" y="170" width="680" height="56" rx="24" fill="url(#vercel-grad)"/>
+  <text x="800" y="207" text-anchor="middle" font-size="22" font-weight="900" fill="#FFFFFF">Vercel Serverless Functions</text>
+
+  <g font-size="13" fill="#1F2937">
+    <!-- webhook -->
+    <rect x="484" y="248" width="300" height="130" rx="14" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5"/>
+    <text x="634" y="272" text-anchor="middle" font-size="15" font-weight="900" fill="#78350F">/api/webhook</text>
+    <text x="634" y="294" text-anchor="middle">HMAC-SHA256 LINE 簽章驗證</text>
+    <text x="634" y="313" text-anchor="middle">follow / message / group 分流</text>
+    <text x="634" y="331" text-anchor="middle" font-size="12" fill="#065F46">processDiaryCheckin()</text>
+    <text x="634" y="349" text-anchor="middle" font-size="12">seedJudgeDemoData() 評審</text>
+    <text x="634" y="367" text-anchor="middle" font-size="11" fill="#6B7280">bodyParser: false 保原始位元組</text>
+
+    <!-- LIFF API -->
+    <rect x="816" y="248" width="300" height="130" rx="14" fill="#F0FDF4" stroke="#10B981" stroke-width="1.5"/>
+    <text x="966" y="272" text-anchor="middle" font-size="15" font-weight="900" fill="#065F46">/api/liff/*</text>
+    <text x="966" y="294" text-anchor="middle" font-size="12">me｜friends｜cheer</text>
+    <text x="966" y="313" text-anchor="middle">LIFF idToken 驗證 (verify.line.me)</text>
+    <text x="966" y="331" text-anchor="middle" font-size="12">月曆 / 雷達 / 週回顧</text>
+    <text x="966" y="349" text-anchor="middle" font-size="12">邀請碼綁定・燈號查詢</text>
+    <text x="966" y="367" text-anchor="middle" font-size="11" fill="#B91C1C">日記原文僅本人 Bearer 可取</text>
+
+    <!-- cron -->
+    <rect x="484" y="398" width="300" height="100" rx="14" fill="#FDF2F8" stroke="#DB2777" stroke-width="1.5"/>
+    <text x="634" y="422" text-anchor="middle" font-size="15" font-weight="900" fill="#9D174D">/api/cron/*</text>
+    <text x="634" y="443" text-anchor="middle" font-size="12">daily-prompt｜group-digest</text>
+    <text x="634" y="461" text-anchor="middle" font-size="12">每日 20:00 / 21:00 TPE</text>
+    <text x="634" y="479" text-anchor="middle" font-size="12">CRON_SECRET + Vercel Cron</text>
+
+    <!-- health -->
+    <rect x="816" y="398" width="300" height="100" rx="14" fill="#EFF6FF" stroke="#4285F4" stroke-width="1.5"/>
+    <text x="966" y="422" text-anchor="middle" font-size="15" font-weight="900" fill="#1D4ED8">/api/health</text>
+    <text x="966" y="443" text-anchor="middle" font-size="12">10 個環境變數自檢</text>
+    <text x="966" y="461" text-anchor="middle" font-size="12">Supabase latency / Gemini ping</text>
+    <text x="966" y="479" text-anchor="middle" font-size="11" fill="#6B7280">金鑰頭尾 4 碼預覽，不洩明碼</text>
+
+    <!-- shared -->
+    <rect x="484" y="518" width="632" height="250" rx="14" fill="#F9FAFB" stroke="#9CA3AF" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="800" y="544" text-anchor="middle" font-size="15" font-weight="900" fill="#374151">_lib/ 共用後端模組</text>
+
+    <text x="528" y="580" font-size="13" font-weight="800" fill="#065F46">line.js</text>
+    <text x="528" y="600" font-size="12">HMAC 驗章・Reply / Push</text>
+    <text x="528" y="618" font-size="12">Flex Message Builder</text>
+    <text x="528" y="636" font-size="12">Rich Menu URL 轉換</text>
+
+    <text x="728" y="580" font-size="13" font-weight="800" fill="#1D4ED8">gemini.js</text>
+    <text x="728" y="600" font-size="12">Structured JSON Output</text>
+    <text x="728" y="618" font-size="12">responseSchema 7 欄位</text>
+    <text x="728" y="636" font-size="12">啟發式降級 fallback</text>
+
+    <text x="928" y="580" font-size="13" font-weight="800" fill="#065F46">supabase.js</text>
+    <text x="928" y="600" font-size="12">Service Role Client</text>
+    <text x="928" y="618" font-size="12">ensureUser + 邀請碼</text>
+    <text x="928" y="636" font-size="12">6 碼 crypto.randomBytes</text>
+
+    <text x="528" y="676" font-size="13" font-weight="800" fill="#D97706">quotes.js</text>
+    <text x="528" y="696" font-size="12">40 句《佛光菜根譚》</text>
+    <text x="528" y="714" font-size="12">分類索引 + prompt catalog</text>
+
+    <text x="728" y="676" font-size="13" font-weight="800" fill="#D97706">time.js</text>
+    <text x="728" y="696" font-size="12">台北 UTC+8 統一時區</text>
+    <text x="728" y="714" font-size="12">streak + lotus stage 計算</text>
+
+    <text x="928" y="676" font-size="13" font-weight="800" fill="#9D174D">auth.js</text>
+    <text x="928" y="696" font-size="12">LIFF idToken 驗證</text>
+    <text x="928" y="714" font-size="12">ensureUser 落地</text>
+  </g>
+
+  <!-- 右區：第三方服務 -->
+  <rect x="1240" y="170" width="280" height="620" rx="24" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2"/>
+  <rect x="1240" y="170" width="280" height="56" rx="24" fill="url(#supa-grad)"/>
+  <text x="1380" y="207" text-anchor="middle" font-size="22" font-weight="900" fill="#FFFFFF">Supabase + AI</text>
+
+  <g font-size="13" fill="#1F2937">
+    <!-- Supabase -->
+    <rect x="1264" y="248" width="232" height="240" rx="14" fill="#ECFDF5" stroke="#3ECF8E" stroke-width="1.5"/>
+    <text x="1380" y="272" text-anchor="middle" font-size="15" font-weight="900" fill="#065F46">Supabase PostgreSQL</text>
+    <text x="1380" y="291" text-anchor="middle" font-size="12">RLS 啟用 / Service Role 唯一入口</text>
+    <line x1="1280" y1="302" x2="1480" y2="302" stroke="#A7F3D0" stroke-width="1"/>
+
+    <text x="1280" y="324" font-size="12" font-weight="700" fill="#065F46">users</text>
+    <text x="1495" y="324" text-anchor="end" font-size="11" fill="#6B7280">invite_code / streak</text>
+
+    <text x="1280" y="346" font-size="12" font-weight="700" fill="#065F46">diaries</text>
+    <text x="1495" y="346" text-anchor="end" font-size="11" fill="#6B7280">content / good_type / 4gives</text>
+
+    <text x="1280" y="368" font-size="12" font-weight="700" fill="#065F46">friendships</text>
+    <text x="1495" y="368" text-anchor="end" font-size="11" fill="#6B7280">雙向寫入</text>
+
+    <text x="1280" y="390" font-size="12" font-weight="700" fill="#065F46">group_members</text>
+    <text x="1495" y="390" text-anchor="end" font-size="11" fill="#6B7280">groupId × userId</text>
+
+    <text x="1280" y="412" font-size="12" font-weight="700" fill="#065F46">cheer_logs</text>
+    <text x="1495" y="412" text-anchor="end" font-size="11" fill="#6B7280">每日唯一約束</text>
+
+    <text x="1380" y="446" text-anchor="middle" font-size="12" fill="#B91C1C">🔒 日記原文不外露</text>
+    <text x="1380" y="466" text-anchor="middle" font-size="11" fill="#6B7280">好友 / 群組查詢僅取 good_type</text>
+
+    <!-- Gemini -->
+    <rect x="1264" y="506" width="232" height="140" rx="14" fill="#EFF6FF" stroke="#4285F4" stroke-width="1.5"/>
+    <text x="1380" y="530" text-anchor="middle" font-size="15" font-weight="900" fill="#1D4ED8">Gemini 2.5 Flash</text>
+    <text x="1380" y="550" text-anchor="middle" font-size="12">Google AI Studio</text>
+    <text x="1380" y="570" text-anchor="middle" font-size="12">Structured JSON Output</text>
+    <text x="1380" y="590" text-anchor="middle" font-size="12">多模態語音直接分析</text>
+    <text x="1380" y="610" text-anchor="middle" font-size="11" fill="#6B7280">責任 AI：溫度 0.7 / 無人格設定</text>
+    <text x="1380" y="630" text-anchor="middle" font-size="11" fill="#6B7280">Free 15 RPM / 1500 RPD</text>
+
+    <!-- quotes JSON -->
+    <rect x="1264" y="664" width="232" height="100" rx="14" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.5"/>
+    <text x="1380" y="688" text-anchor="middle" font-size="15" font-weight="900" fill="#78350F">quotes.json</text>
+    <text x="1380" y="708" text-anchor="middle" font-size="12">40 句《佛光菜根譚》</text>
+    <text x="1380" y="726" text-anchor="middle" font-size="12">三好 × 四給分類</text>
+    <text x="1380" y="744" text-anchor="middle" font-size="11" fill="#6B7280">星雲大師法語・清楚出處標註</text>
+  </g>
+
+  <!-- 連線箭頭 -->
+  <g stroke="#D97706" stroke-width="2.5" fill="none">
+    <!-- LINE → Vercel -->
+    <path d="M360 320 L460 330" marker-end="url(#arrow)"/>
+    <path d="M360 480 L460 440" marker-end="url(#arrow)"/>
+    <path d="M360 700 L460 650" marker-end="url(#arrow)"/>
+    <!-- Vercel → Supabase/Gemini -->
+    <path d="M1116 310 L1240 320" marker-end="url(#arrow)"/>
+    <path d="M1116 440 L1240 540" marker-end="url(#arrow)"/>
+    <path d="M1116 650 L1240 700" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- 底部隱私承諾帶 -->
+  <rect x="80" y="810" width="1440" height="60" rx="30" fill="url(#gold-grad)" opacity="0.92"/>
+  <text x="800" y="848" text-anchor="middle" font-size="18" font-weight="900" fill="#FFFFFF">
+    🔒 隱私友善邊界｜日記原文僅存於 Supabase + API 層，前端從不下載，群組僅見三好徽章「只見燈號不曝原文」
+  </text>
+</svg>
