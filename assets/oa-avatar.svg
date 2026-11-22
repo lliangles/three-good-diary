@@ -10,29 +10,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640">
   <defs>
     <radialGradient id="bg" cx="50%" cy="38%" r="65%">
-      <stop offset="0" stop-color="#FFFBEB"/>
-      <stop offset="0.7" stop-color="#FEF3C7"/>
-      <stop offset="1" stop-color="#FDE68A"/>
+      <stop offset="0" stop-color="#FAF5EC"/>
+      <stop offset="0.7" stop-color="#F3E9D7"/>
+      <stop offset="1" stop-color="#E8D4B0"/>
     </radialGradient>
     <linearGradient id="goldRing" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#F59E0B"/>
-      <stop offset="1" stop-color="#D97706"/>
+      <stop offset="0" stop-color="#BC8F5A"/>
+      <stop offset="1" stop-color="#9B6B3F"/>
     </linearGradient>
     <linearGradient id="petalLeft" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FDA4AF"/>
-      <stop offset="1" stop-color="#F472B6"/>
+      <stop offset="0" stop-color="#D4A5A5"/>
+      <stop offset="1" stop-color="#C99090"/>
     </linearGradient>
     <linearGradient id="petalCenter" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FBBF24"/>
-      <stop offset="1" stop-color="#D97706"/>
+      <stop offset="0" stop-color="#D4B896"/>
+      <stop offset="1" stop-color="#9B6B3F"/>
     </linearGradient>
     <linearGradient id="petalRight" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#F9A8D4"/>
-      <stop offset="1" stop-color="#EC4899"/>
+      <stop offset="0" stop-color="#D4A5A5"/>
+      <stop offset="1" stop-color="#B88585"/>
     </linearGradient>
     <linearGradient id="leaf" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#34D399"/>
-      <stop offset="1" stop-color="#059669"/>
+      <stop offset="0" stop-color="#9BB593"/>
+      <stop offset="1" stop-color="#4F6B47"/>
     </linearGradient>
     <filter id="glow" x="-10%" y="-10%" width="120%" height="120%">
       <feGaussianBlur stdDeviation="4"/>
@@ -43,25 +43,25 @@
   <circle cx="320" cy="320" r="304" fill="url(#bg)"/>
   <!-- 外圈金邊 -->
   <circle cx="320" cy="320" r="304" fill="none" stroke="url(#goldRing)" stroke-width="8"/>
-  <circle cx="320" cy="320" r="282" fill="none" stroke="#FDE68A" stroke-width="2" opacity="0.6"/>
+  <circle cx="320" cy="320" r="282" fill="none" stroke="#E8D4B0" stroke-width="2" opacity="0.6"/>
 
   <!-- 三好三色圓點環繞（12 點鐘開始，順時針：做好事綠、說好話金、存好心粉）-->
   <g>
-    <circle cx="320" cy="48" r="16" fill="#059669"/>
-    <circle cx="549" cy="433" r="16" fill="#D97706"/>
-    <circle cx="91" cy="433" r="16" fill="#DB2777"/>
+    <circle cx="320" cy="48" r="16" fill="#4F6B47"/>
+    <circle cx="549" cy="433" r="16" fill="#9B6B3F"/>
+    <circle cx="91" cy="433" r="16" fill="#9C6B6B"/>
   </g>
 
   <!-- 底部水波 -->
-  <ellipse cx="320" cy="480" rx="200" ry="24" fill="#A7F3D0" opacity="0.7"/>
-  <ellipse cx="320" cy="472" rx="160" ry="16" fill="#10B981" opacity="0.5"/>
+  <ellipse cx="320" cy="480" rx="200" ry="24" fill="#C3CFBB" opacity="0.7"/>
+  <ellipse cx="320" cy="472" rx="160" ry="16" fill="#7A9471" opacity="0.5"/>
 
   <!-- 蓮葉（底盤） -->
   <path d="M320 460 C220 440 180 400 220 380 C260 372 320 410 320 460 Z" fill="url(#leaf)" opacity="0.92"/>
   <path d="M320 460 C420 440 460 400 420 380 C380 372 320 410 320 460 Z" fill="url(#leaf)" opacity="0.92"/>
 
   <!-- 蓮莖 -->
-  <path d="M320 460 L320 300" stroke="#065F46" stroke-width="6" stroke-linecap="round"/>
+  <path d="M320 460 L320 300" stroke="#3F5137" stroke-width="6" stroke-linecap="round"/>
 
   <!-- 蓮花三瓣（左、中、右，對應存好心／做好事／說好話） -->
   <g filter="url(#glow)" opacity="0.4">
@@ -74,6 +74,6 @@
   <path d="M320 310 C380 240 400 180 360 160 C330 170 320 230 320 310 Z" fill="url(#petalRight)"/>
 
   <!-- 中央光點 -->
-  <circle cx="320" cy="250" r="12" fill="#FEF08A"/>
+  <circle cx="320" cy="250" r="12" fill="#FFF3C4"/>
   <circle cx="320" cy="250" r="6" fill="#FFFFFF" opacity="0.9"/>
 </svg>
