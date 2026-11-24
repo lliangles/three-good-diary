@@ -1,52 +1,217 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="2500" height="843" viewBox="0 0 2500 843">
+<!--
+  三好感恩共好日記｜Rich Menu（2500×843）v3
+  設計參考：Japandi 暖色 + 宋體粗字 + 手繪線稿 icon + 水彩葉子點綴 + 磨砂玻璃面板
+  三欄：寫日記 / 三好日曆 / 共好夥伴
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="2500" height="843" viewBox="0 0 2500 843"
+     font-family="'Noto Serif TC', 'Source Han Serif TC', 'Source Han Serif TW', PMingLiU, MingLiU, STSong, '標楷體', KaiTi, DFKai-SB, serif">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FAF5EC"/>
       <stop offset="1" stop-color="#F3E9D7"/>
     </linearGradient>
-    <linearGradient id="cta" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#BC8F5A"/>
-      <stop offset="1" stop-color="#9B6B3F"/>
+    <radialGradient id="wash-tl" cx="18%" cy="22%" r="42%">
+      <stop offset="0" stop-color="#D4B896" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#D4B896" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="wash-br" cx="82%" cy="78%" r="42%">
+      <stop offset="0" stop-color="#BC8F5A" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#BC8F5A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="wash-center" cx="50%" cy="40%" r="30%">
+      <stop offset="0" stop-color="#FFF8E1" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#FFF8E1" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.78"/>
+      <stop offset="1" stop-color="#FFF8E1" stop-opacity="0.55"/>
     </linearGradient>
-    <linearGradient id="btnCalendar" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset="1" stop-color="#F3E9D7"/>
-    </linearGradient>
-    <linearGradient id="btnFriends" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#EDF2E7"/>
-      <stop offset="1" stop-color="#D6DFCE"/>
-    </linearGradient>
-    <filter id="soft" x="-5%" y="-5%" width="110%" height="110%">
-      <feGaussianBlur stdDeviation="8"/>
+    <filter id="panelShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="8"/>
+      <feOffset dx="0" dy="6" result="offsetblur"/>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.18"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
     </filter>
+    <g id="leaf-small">
+      <path d="M0 0 Q12 -8 24 -2 Q18 10 0 12 Z" fill="#D4B896" opacity="0.55"/>
+      <path d="M0 0 Q6 4 24 -2" stroke="#9B6B3F" stroke-width="1" fill="none" opacity="0.5"/>
+    </g>
+    <g id="leaf-med">
+      <path d="M0 0 Q20 -14 40 -4 Q30 16 0 20 Z" fill="#D4B896" opacity="0.5"/>
+      <path d="M0 0 Q10 6 40 -4" stroke="#9B6B3F" stroke-width="1.2" fill="none" opacity="0.5"/>
+    </g>
   </defs>
 
-  <!-- 全幅背景 -->
   <rect width="2500" height="843" fill="url(#bg)"/>
+  <rect width="2500" height="843" fill="url(#wash-tl)"/>
+  <rect width="2500" height="843" fill="url(#wash-br)"/>
+  <rect width="2500" height="843" fill="url(#wash-center)"/>
 
-  <!-- 欄 1：寫今日感恩（主 CTA） -->
-  <rect x="0" y="0" width="833.3333333333334" height="843" fill="url(#cta)"/>
-  <circle cx="416.6666666666667" cy="320" r="150" fill="#FFFFFF" opacity="0.18"/>
-  <text x="416.6666666666667" y="370" text-anchor="middle" font-size="200" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">✍️</text>
-  <text x="416.6666666666667" y="580" text-anchor="middle" font-size="120" font-weight="900" fill="#FFFFFF" font-family="PingFang TC, Noto Sans TC, Microsoft JhengHei, sans-serif">寫今日感恩</text>
-  <text x="416.6666666666667" y="720" text-anchor="middle" font-size="60" fill="#FFF8E1" font-family="PingFang TC, Noto Sans TC, Microsoft JhengHei, sans-serif">AI 暖心回應・佛光菜根譚</text>
+  <!-- 角落植物裝飾 -->
+  <g transform="translate(60 40)" opacity="0.85">
+    <path d="M0 40 Q80 80 160 180 Q210 260 240 340" stroke="#9B6B3F" stroke-width="2" fill="none" opacity="0.4" stroke-linecap="round"/>
+    <use href="#leaf-med" transform="translate(30 60) rotate(30)"/>
+    <use href="#leaf-med" transform="translate(70 110) rotate(55) scale(1.2)"/>
+    <use href="#leaf-small" transform="translate(130 160) rotate(45)"/>
+    <use href="#leaf-med" transform="translate(160 220) rotate(70) scale(1.1)"/>
+    <use href="#leaf-small" transform="translate(205 280) rotate(80)"/>
+    <circle cx="55" cy="35" r="3" fill="#BC8F5A" opacity="0.4"/>
+    <circle cx="105" cy="80" r="2" fill="#BC8F5A" opacity="0.3"/>
+    <circle cx="190" cy="250" r="2.5" fill="#BC8F5A" opacity="0.35"/>
+  </g>
+  <g transform="translate(2440 40) scale(-1 1)" opacity="0.85">
+    <path d="M0 40 Q80 80 160 180 Q210 260 240 340" stroke="#9B6B3F" stroke-width="2" fill="none" opacity="0.4" stroke-linecap="round"/>
+    <use href="#leaf-med" transform="translate(30 60) rotate(30)"/>
+    <use href="#leaf-med" transform="translate(70 110) rotate(55) scale(1.2)"/>
+    <use href="#leaf-small" transform="translate(130 160) rotate(45)"/>
+    <use href="#leaf-med" transform="translate(160 220) rotate(70) scale(1.1)"/>
+  </g>
+  <g transform="translate(40 820) scale(1 -1)" opacity="0.8">
+    <path d="M0 40 Q80 80 160 180 Q210 260 240 320" stroke="#9B6B3F" stroke-width="2" fill="none" opacity="0.4" stroke-linecap="round"/>
+    <use href="#leaf-small" transform="translate(30 60) rotate(30)"/>
+    <use href="#leaf-med" transform="translate(80 120) rotate(55)"/>
+    <use href="#leaf-small" transform="translate(140 180) rotate(70)"/>
+    <use href="#leaf-med" transform="translate(180 240) rotate(85) scale(1.1)"/>
+  </g>
+  <g transform="translate(2460 820) scale(-1 -1)" opacity="0.8">
+    <path d="M0 40 Q80 80 160 180 Q210 260 240 320" stroke="#9B6B3F" stroke-width="2" fill="none" opacity="0.4" stroke-linecap="round"/>
+    <use href="#leaf-small" transform="translate(30 60) rotate(30)"/>
+    <use href="#leaf-med" transform="translate(80 120) rotate(55)"/>
+    <use href="#leaf-small" transform="translate(140 180) rotate(70)"/>
+    <use href="#leaf-med" transform="translate(180 240) rotate(85) scale(1.1)"/>
+  </g>
+  <g opacity="0.55">
+    <circle cx="820" cy="80" r="3" fill="#BC8F5A"/>
+    <circle cx="850" cy="110" r="2" fill="#D4B896"/>
+    <circle cx="1670" cy="780" r="3" fill="#BC8F5A"/>
+    <circle cx="1650" cy="750" r="2" fill="#D4B896"/>
+    <circle cx="1250" cy="40" r="2.5" fill="#9B6B3F"/>
+    <circle cx="1250" cy="800" r="2.5" fill="#9B6B3F"/>
+  </g>
 
-  <!-- 欄 2：三好日曆 -->
-  <rect x="833.3333333333334" y="0" width="833.3333333333334" height="843" fill="url(#btnCalendar)"/>
-  <circle cx="1250" cy="320" r="150" fill="#BC8F5A" opacity="0.12"/>
-  <text x="1250" y="370" text-anchor="middle" font-size="200" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">📅</text>
-  <text x="1250" y="580" text-anchor="middle" font-size="120" font-weight="900" fill="#4A3A2E" font-family="PingFang TC, Noto Sans TC, Microsoft JhengHei, sans-serif">三好日曆</text>
-  <text x="1250" y="720" text-anchor="middle" font-size="60" fill="#7A5533" font-family="PingFang TC, Noto Sans TC, Microsoft JhengHei, sans-serif">月曆・雷達圖・蓮花</text>
+  <!-- Panel 1：寫日記 -->
+  <g transform="translate(90 80)">
+    <rect width="673" height="683" rx="56" fill="url(#panel)" stroke="#D4B896" stroke-width="1.5" filter="url(#panelShadow)"/>
+    <g transform="translate(236 110)" stroke="#4A3A2E" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="15" y="25" width="160" height="200" rx="10" fill="#FFF8E1" stroke="#4A3A2E"/>
+      <circle cx="15" cy="55" r="7" fill="#FAF5EC"/>
+      <circle cx="15" cy="95" r="7" fill="#FAF5EC"/>
+      <circle cx="15" cy="135" r="7" fill="#FAF5EC"/>
+      <circle cx="15" cy="175" r="7" fill="#FAF5EC"/>
+      <circle cx="15" cy="215" r="7" fill="#FAF5EC"/>
+      <line x1="50" y1="80" x2="150" y2="80" stroke="#9B6B3F" stroke-width="3"/>
+      <line x1="50" y1="120" x2="150" y2="120" stroke="#9B6B3F" stroke-width="3"/>
+      <line x1="50" y1="160" x2="130" y2="160" stroke="#9B6B3F" stroke-width="3"/>
+      <g transform="translate(80 40) rotate(-35)">
+        <rect x="0" y="-8" width="180" height="16" rx="3" fill="#BC8F5A" stroke="#4A3A2E" stroke-width="4"/>
+        <polygon points="180,-8 200,0 180,8" fill="#4A3A2E"/>
+        <line x1="20" y1="-8" x2="20" y2="8" stroke="#4A3A2E" stroke-width="3"/>
+      </g>
+    </g>
+    <text x="336.5" y="475" text-anchor="middle" font-size="126" font-weight="900" fill="#4A3A2E" letter-spacing="12">寫日記</text>
+    <text x="336.5" y="565" text-anchor="middle" font-size="42" font-weight="700" fill="#7A5533" letter-spacing="4">隨手記錄・法語相伴</text>
+    <g transform="translate(336.5 620)">
+      <path d="M-20 0 Q-30 -20 -10 -24 Q0 -10 0 0 Z" fill="#D4A5A5" opacity="0.7"/>
+      <path d="M0 0 L0 -28 Q-6 -16 -6 0 Z" fill="#BC8F5A" opacity="0.8"/>
+      <path d="M20 0 Q30 -20 10 -24 Q0 -10 0 0 Z" fill="#D4A5A5" opacity="0.7"/>
+      <ellipse cx="0" cy="4" rx="26" ry="3" fill="#7A9471" opacity="0.5"/>
+    </g>
+  </g>
 
-  <!-- 欄 3：共好夥伴 -->
-  <rect x="1666.6666666666667" y="0" width="833.3333333333334" height="843" fill="url(#btnFriends)"/>
-  <circle cx="2083.3333333333335" cy="320" r="150" fill="#7A9471" opacity="0.14"/>
-  <text x="2083.3333333333335" y="370" text-anchor="middle" font-size="200" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">💞</text>
-  <text x="2083.3333333333335" y="580" text-anchor="middle" font-size="120" font-weight="900" fill="#3F5137" font-family="PingFang TC, Noto Sans TC, Microsoft JhengHei, sans-serif">共好夥伴</text>
-  <text x="2083.3333333333335" y="720" text-anchor="middle" font-size="60" fill="#4F6B47" font-family="PingFang TC, Noto Sans TC, Microsoft JhengHei, sans-serif">只見燈號不曝原文</text>
+  <!-- Panel 2：三好日曆 -->
+  <g transform="translate(913 80)">
+    <rect width="673" height="683" rx="56" fill="url(#panel)" stroke="#D4B896" stroke-width="1.5" filter="url(#panelShadow)"/>
+    <g transform="translate(206 100)" stroke="#4A3A2E" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="30" y="50" width="200" height="180" rx="12" fill="#FFF8E1" stroke="#4A3A2E"/>
+      <rect x="30" y="50" width="200" height="40" rx="12" fill="#BC8F5A" stroke="#4A3A2E"/>
+      <line x1="80" y1="25" x2="80" y2="60" stroke="#4A3A2E" stroke-width="6"/>
+      <line x1="180" y1="25" x2="180" y2="60" stroke="#4A3A2E" stroke-width="6"/>
+      <circle cx="80" cy="22" r="6" fill="#FAF5EC" stroke="#4A3A2E" stroke-width="4"/>
+      <circle cx="180" cy="22" r="6" fill="#FAF5EC" stroke="#4A3A2E" stroke-width="4"/>
+      <g stroke="#9B6B3F" stroke-width="2.5" fill="none">
+        <line x1="60" y1="130" x2="200" y2="130"/>
+        <line x1="60" y1="165" x2="200" y2="165"/>
+        <line x1="60" y1="200" x2="200" y2="200"/>
+        <line x1="95" y1="105" x2="95" y2="225"/>
+        <line x1="130" y1="105" x2="130" y2="225"/>
+        <line x1="165" y1="105" x2="165" y2="225"/>
+      </g>
+      <circle cx="77" cy="147" r="5" fill="#7A9471" stroke="none"/>
+      <circle cx="112" cy="182" r="5" fill="#BC8F5A" stroke="none"/>
+      <circle cx="147" cy="217" r="5" fill="#D4A5A5" stroke="none"/>
+      <g transform="translate(225 215)">
+        <path d="M0 0 L0 -32 Q-7 -16 -7 0 Z" fill="#BC8F5A" stroke="#4A3A2E" stroke-width="3"/>
+        <path d="M0 0 Q-16 -20 -4 -28 Q4 -14 0 0 Z" fill="#D4A5A5" stroke="#4A3A2E" stroke-width="3"/>
+        <path d="M0 0 Q16 -20 4 -28 Q-4 -14 0 0 Z" fill="#D4A5A5" stroke="#4A3A2E" stroke-width="3"/>
+        <ellipse cx="0" cy="4" rx="22" ry="3" fill="#7A9471" stroke="none" opacity="0.7"/>
+      </g>
+    </g>
+    <text x="336.5" y="475" text-anchor="middle" font-size="126" font-weight="900" fill="#4A3A2E" letter-spacing="12">三好日曆</text>
+    <text x="336.5" y="565" text-anchor="middle" font-size="42" font-weight="700" fill="#7A5533" letter-spacing="4">累積善念・靜待蓮開</text>
+    <g transform="translate(336.5 620)">
+      <circle cx="-30" cy="0" r="7" fill="#7A9471"/>
+      <circle cx="0" cy="0" r="7" fill="#BC8F5A"/>
+      <circle cx="30" cy="0" r="7" fill="#D4A5A5"/>
+    </g>
+  </g>
 
-  <!-- 分隔線 -->
-  <line x1="833.3333333333334" y1="80" x2="833.3333333333334" y2="763" stroke="#E8D4B0" stroke-width="4"/>
-  <line x1="1666.6666666666667" y1="80" x2="1666.6666666666667" y2="763" stroke="#D6DFCE" stroke-width="4"/>
+  <!-- Panel 3：共好夥伴 -->
+  <g transform="translate(1736 80)">
+    <rect width="673" height="683" rx="56" fill="url(#panel)" stroke="#D4B896" stroke-width="1.5" filter="url(#panelShadow)"/>
+    <g transform="translate(336.5 220)" stroke="#4A3A2E" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="0" cy="0" r="80" stroke="#BC8F5A" stroke-width="3" fill="none" stroke-dasharray="4 6"/>
+      <circle cx="0" cy="0" r="98" stroke="#9B6B3F" stroke-width="3" fill="none"/>
+      <g transform="translate(0 -98)">
+        <path d="M0 -8 C-10 -22 -28 -18 -28 -4 C-28 10 -10 20 0 30 C10 20 28 10 28 -4 C28 -18 10 -22 0 -8 Z" fill="#FFF8E1" stroke="#4A3A2E" stroke-width="4"/>
+      </g>
+      <g transform="translate(98 0)">
+        <path d="M0 -8 C-10 -22 -28 -18 -28 -4 C-28 10 -10 20 0 30 C10 20 28 10 28 -4 C28 -18 10 -22 0 -8 Z" fill="#FFF8E1" stroke="#4A3A2E" stroke-width="4"/>
+      </g>
+      <g transform="translate(0 98)">
+        <path d="M0 -8 C-10 -22 -28 -18 -28 -4 C-28 10 -10 20 0 30 C10 20 28 10 28 -4 C28 -18 10 -22 0 -8 Z" fill="#D4A5A5" stroke="#4A3A2E" stroke-width="4"/>
+      </g>
+      <g transform="translate(-98 0)">
+        <path d="M0 -8 C-10 -22 -28 -18 -28 -4 C-28 10 -10 20 0 30 C10 20 28 10 28 -4 C28 -18 10 -22 0 -8 Z" fill="#FFF8E1" stroke="#4A3A2E" stroke-width="4"/>
+      </g>
+      <g fill="#BC8F5A" stroke="none">
+        <g transform="translate(70 -70)">
+          <circle cx="0" cy="0" r="5"/>
+          <line x1="-10" y1="0" x2="-14" y2="0" stroke="#BC8F5A" stroke-width="2.5" fill="none"/>
+          <line x1="10" y1="0" x2="14" y2="0" stroke="#BC8F5A" stroke-width="2.5" fill="none"/>
+          <line x1="0" y1="-10" x2="0" y2="-14" stroke="#BC8F5A" stroke-width="2.5" fill="none"/>
+          <line x1="0" y1="10" x2="0" y2="14" stroke="#BC8F5A" stroke-width="2.5" fill="none"/>
+        </g>
+        <g transform="translate(-70 -70)">
+          <circle cx="0" cy="0" r="5"/>
+          <line x1="-10" y1="0" x2="-14" y2="0" stroke="#BC8F5A" stroke-width="2.5" fill="none"/>
+          <line x1="10" y1="0" x2="14" y2="0" stroke="#BC8F5A" stroke-width="2.5" fill="none"/>
+          <line x1="0" y1="-10" x2="0" y2="-14" stroke="#BC8F5A" stroke-width="2.5" fill="none"/>
+          <line x1="0" y1="10" x2="0" y2="14" stroke="#BC8F5A" stroke-width="2.5" fill="none"/>
+        </g>
+        <g transform="translate(70 70)">
+          <circle cx="0" cy="0" r="5"/>
+          <line x1="-10" y1="0" x2="-14" y2="0" stroke="#BC8F5A" stroke-width="2.5" fill="none"/>
+          <line x1="10" y1="0" x2="14" y2="0" stroke="#BC8F5A" stroke-width="2.5" fill="none"/>
+        </g>
+        <g transform="translate(-70 70)">
+          <circle cx="0" cy="0" r="5"/>
+          <line x1="-10" y1="0" x2="-14" y2="0" stroke="#BC8F5A" stroke-width="2.5" fill="none"/>
+          <line x1="10" y1="0" x2="14" y2="0" stroke="#BC8F5A" stroke-width="2.5" fill="none"/>
+        </g>
+      </g>
+    </g>
+    <text x="336.5" y="475" text-anchor="middle" font-size="126" font-weight="900" fill="#4A3A2E" letter-spacing="12">共好夥伴</text>
+    <text x="336.5" y="565" text-anchor="middle" font-size="42" font-weight="700" fill="#7A5533" letter-spacing="4">安心陪伴・彼此點燈</text>
+    <g transform="translate(336.5 620)" stroke="#BC8F5A" stroke-width="2.5" fill="none">
+      <path d="M-24 0 L-14 0 M-7 0 L7 0 M14 0 L24 0" stroke-linecap="round"/>
+      <circle cx="-10" cy="0" r="2" fill="#D4A5A5" stroke="none"/>
+      <circle cx="10" cy="0" r="2" fill="#D4A5A5" stroke="none"/>
+    </g>
+  </g>
 </svg>
