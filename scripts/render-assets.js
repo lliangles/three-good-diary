@@ -30,7 +30,9 @@ const targets = [
   { svg: 'richmenu.svg',   png: 'richmenu.png',   width: 2500, height: 843  },
   { svg: 'favicon.svg',    png: 'favicon.png',    width: 180,  height: 180  },
   { svg: 'architecture.svg', png: 'architecture.png', width: 1600, height: 900 },
-  { svg: 'user-journey.svg', png: 'user-journey.png', width: 1600, height: 900 }
+  { svg: 'user-journey.svg', png: 'user-journey.png', width: 1600, height: 900 },
+  { svg: 'user-guide.svg', png: 'user-guide.png', width: 1080, height: 1080 },
+  { svg: 'user-guide-wide.svg', png: 'user-guide-wide.png', width: 1920, height: 1080 }
 ];
 
 let ok = 0;
