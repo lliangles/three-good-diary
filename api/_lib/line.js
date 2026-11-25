@@ -12,9 +12,9 @@ export const DAILY_PROMPTS = [
 ];
 
 export const GOOD_TYPE_META = {
-  做好事: { emoji: '☀️', color: '#059669', bg: '#ECFDF5' },
-  說好話: { emoji: '🌸', color: '#D97706', bg: '#FFFBEB' },
-  存好心: { emoji: '💖', color: '#DB2777', bg: '#FDF2F8' }
+  做好事: { emoji: '☀️', color: '#4F6B47', bg: '#EDF2E7' },
+  說好話: { emoji: '🌸', color: '#9B6B3F', bg: '#FAF5EC' },
+  存好心: { emoji: '💖', color: '#9C6B6B', bg: '#F6EDE7' }
 };
 
 export function verifyLineSignature(rawBodyBuffer, signatureHeader) {
@@ -187,7 +187,7 @@ export function buildDiaryReplyFlex({ analysis, streakDays, isMilestone }) {
   const headerTitle = isMilestone
     ? `🎉 連續 ${streakDays} 天里程碑解鎖！`
     : `✨ 今日三好打卡完成（連續 ${streakDays} 天）`;
-  const headerBg = isMilestone ? '#D97706' : '#F59E0B';
+  const headerBg = isMilestone ? '#9B6B3F' : '#BC8F5A';
 
   return {
     type: 'flex',
@@ -212,7 +212,7 @@ export function buildDiaryReplyFlex({ analysis, streakDays, isMilestone }) {
           {
             type: 'text',
             text: `${meta.emoji} ${analysis.good_type}  ・  🌿 ${analysis.four_gives}`,
-            color: '#FEF3C7',
+            color: '#F3E9D7',
             size: 'xs',
             margin: 'xs'
           }
@@ -228,17 +228,17 @@ export function buildDiaryReplyFlex({ analysis, streakDays, isMilestone }) {
             type: 'text',
             text: analysis.reply,
             size: 'sm',
-            color: '#1F2937',
+            color: '#3F352C',
             wrap: true,
             lineSpacing: '6px'
           },
           {
             type: 'box',
             layout: 'vertical',
-            backgroundColor: '#FFFBEB',
+            backgroundColor: '#FAF5EC',
             cornerRadius: '10px',
             paddingAll: '12px',
-            borderColor: '#FDE68A',
+            borderColor: '#E8D4B0',
             borderWidth: '1px',
             spacing: 'xs',
             contents: [
@@ -247,28 +247,28 @@ export function buildDiaryReplyFlex({ analysis, streakDays, isMilestone }) {
                 text: isMilestone ? '🎁 專屬里程碑法語小卡' : '📜 今日契合法語',
                 size: 'xs',
                 weight: 'bold',
-                color: '#B45309'
+                color: '#7A5533'
               },
               {
                 type: 'text',
                 text: `「${analysis.matched_quote.text}」`,
                 size: 'sm',
                 weight: 'bold',
-                color: '#78350F',
+                color: '#4A3A2E',
                 wrap: true
               },
               {
                 type: 'text',
                 text: analysis.quote_reflection,
                 size: 'xs',
-                color: '#92400E',
+                color: '#6B5A4A',
                 wrap: true
               },
               {
                 type: 'text',
                 text: `—— 摘自 ${analysis.matched_quote.source}`,
                 size: 'xxs',
-                color: '#B45309',
+                color: '#7A5533',
                 align: 'end'
               }
             ]
@@ -284,7 +284,7 @@ export function buildDiaryReplyFlex({ analysis, streakDays, isMilestone }) {
           {
             type: 'button',
             style: 'primary',
-            color: '#F59E0B',
+            color: '#BC8F5A',
             height: 'sm',
             action: {
               type: 'uri',
@@ -325,7 +325,7 @@ export function buildGroupProgressFlex({ members, checkedCount, totalCount }) {
                 type: 'text',
                 text: m.display_name || '共好夥伴',
                 size: 'sm',
-                color: m.checked ? '#1F2937' : '#9CA3AF',
+                color: m.checked ? '#3F352C' : '#A89B86',
                 flex: 2,
                 wrap: false
               },
@@ -333,7 +333,7 @@ export function buildGroupProgressFlex({ members, checkedCount, totalCount }) {
                 type: 'text',
                 text: m.checked && meta ? `${meta.emoji} ${m.good_type}` : '⏳ 集氣中',
                 size: 'sm',
-                color: m.checked && meta ? meta.color : '#9CA3AF',
+                color: m.checked && meta ? meta.color : '#A89B86',
                 weight: m.checked ? 'bold' : 'regular',
                 align: 'end',
                 flex: 2
@@ -346,7 +346,7 @@ export function buildGroupProgressFlex({ members, checkedCount, totalCount }) {
             type: 'text',
             text: '目前尚無成員登記，請在群組輸入「加入共好」即可參加！',
             size: 'xs',
-            color: '#6B7280',
+            color: '#7A6B5A',
             wrap: true
           }
         ];
@@ -360,7 +360,7 @@ export function buildGroupProgressFlex({ members, checkedCount, totalCount }) {
       header: {
         type: 'box',
         layout: 'vertical',
-        backgroundColor: '#F59E0B',
+        backgroundColor: '#BC8F5A',
         paddingAll: '16px',
         contents: [
           {
@@ -373,7 +373,7 @@ export function buildGroupProgressFlex({ members, checkedCount, totalCount }) {
           {
             type: 'text',
             text: '私訊安心寫日記・群組僅顯示三好徽章保護隱私',
-            color: '#FEF3C7',
+            color: '#F3E9D7',
             size: 'xxs',
             margin: 'xs'
           }
@@ -392,7 +392,7 @@ export function buildGroupProgressFlex({ members, checkedCount, totalCount }) {
                 type: 'text',
                 text: '今日達成率',
                 size: 'sm',
-                color: '#6B7280',
+                color: '#7A6B5A',
                 flex: 1
               },
               {
@@ -400,7 +400,7 @@ export function buildGroupProgressFlex({ members, checkedCount, totalCount }) {
                 text: `${checkedCount} / ${totalCount} 人 (${percent}%)`,
                 size: 'lg',
                 weight: 'bold',
-                color: '#D97706',
+                color: '#9B6B3F',
                 align: 'end',
                 flex: 2
               }
@@ -409,7 +409,7 @@ export function buildGroupProgressFlex({ members, checkedCount, totalCount }) {
           {
             type: 'box',
             layout: 'vertical',
-            backgroundColor: '#E5E7EB',
+            backgroundColor: '#D8CEBE',
             height: '8px',
             cornerRadius: '4px',
             margin: 'md',
@@ -417,7 +417,7 @@ export function buildGroupProgressFlex({ members, checkedCount, totalCount }) {
               {
                 type: 'box',
                 layout: 'vertical',
-                backgroundColor: percent > 0 ? '#10B981' : '#E5E7EB',
+                backgroundColor: percent > 0 ? '#7A9471' : '#D8CEBE',
                 height: '8px',
                 width: percent > 0 ? barWidth : '4%',
                 cornerRadius: '4px',
@@ -433,7 +433,7 @@ export function buildGroupProgressFlex({ members, checkedCount, totalCount }) {
             type: 'text',
             text: '夥伴今日善念動態',
             size: 'xs',
-            color: '#9CA3AF',
+            color: '#A89B86',
             margin: 'lg',
             weight: 'bold'
           },
@@ -455,7 +455,7 @@ export function buildGroupProgressFlex({ members, checkedCount, totalCount }) {
           {
             type: 'button',
             style: 'primary',
-            color: '#F59E0B',
+            color: '#BC8F5A',
             height: 'sm',
             action: {
               type: 'uri',

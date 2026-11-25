@@ -76,7 +76,7 @@ export default async function handler(req, res) {
               body: {
                 type: 'box',
                 layout: 'vertical',
-                backgroundColor: '#FFFBEB',
+                backgroundColor: '#FAF5EC',
                 paddingAll: '18px',
                 spacing: 'sm',
                 contents: [
@@ -85,13 +85,13 @@ export default async function handler(req, res) {
                     text: '💛 收到一份「給人歡喜」',
                     weight: 'bold',
                     size: 'md',
-                    color: '#B45309'
+                    color: '#7A5533'
                   },
                   {
                     type: 'text',
                     text: `你的共好夥伴【${senderName}】看見你今天點亮了三好徽章，特地送上一份溫暖掌聲與祝福！`,
                     size: 'sm',
-                    color: '#374151',
+                    color: '#4A4238',
                     wrap: true
                   }
                 ]
@@ -104,7 +104,7 @@ export default async function handler(req, res) {
                   {
                     type: 'button',
                     style: 'primary',
-                    color: '#F59E0B',
+                    color: '#BC8F5A',
                     height: 'sm',
                     action: {
                       type: 'uri',
@@ -125,7 +125,7 @@ export default async function handler(req, res) {
               body: {
                 type: 'box',
                 layout: 'vertical',
-                backgroundColor: '#F0FDF4',
+                backgroundColor: '#ECF0E5',
                 paddingAll: '18px',
                 spacing: 'sm',
                 contents: [
@@ -134,13 +134,13 @@ export default async function handler(req, res) {
                     text: '🌙 夥伴輕輕拍了拍你',
                     weight: 'bold',
                     size: 'md',
-                    color: '#047857'
+                    color: '#4F6B47'
                   },
                   {
                     type: 'text',
                     text: `【${senderName}】正在等你一起點亮今天的善念喔！花 3 秒記下一件今天的小確幸吧。`,
                     size: 'sm',
-                    color: '#374151',
+                    color: '#4A4238',
                     wrap: true
                   }
                 ]
@@ -153,7 +153,7 @@ export default async function handler(req, res) {
                   {
                     type: 'button',
                     style: 'primary',
-                    color: '#10B981',
+                    color: '#7A9471',
                     height: 'sm',
                     action: {
                       type: 'uri',

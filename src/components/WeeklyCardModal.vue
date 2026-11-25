@@ -8,6 +8,22 @@
 
       <!-- 供 html2canvas 擷取匯出的專屬圖卡 -->
       <div ref="cardRef" class="export-card">
+        <!-- 四角水彩葉枝裝飾 -->
+        <svg class="deco deco-tl" viewBox="0 0 120 120" aria-hidden="true">
+          <path d="M8 24 Q40 50 70 95 Q90 110 110 115" stroke="#9B6B3F" stroke-width="1.8" fill="none" opacity="0.4" stroke-linecap="round"/>
+          <ellipse cx="22" cy="40" rx="14" ry="6" fill="#D4B896" opacity="0.5" transform="rotate(30 22 40)"/>
+          <ellipse cx="42" cy="60" rx="16" ry="7" fill="#D4B896" opacity="0.5" transform="rotate(50 42 60)"/>
+          <ellipse cx="60" cy="80" rx="13" ry="6" fill="#D4A5A5" opacity="0.5" transform="rotate(60 60 80)"/>
+          <ellipse cx="80" cy="98" rx="15" ry="7" fill="#9BB593" opacity="0.5" transform="rotate(75 80 98)"/>
+        </svg>
+        <svg class="deco deco-br" viewBox="0 0 120 120" aria-hidden="true">
+          <path d="M112 24 Q80 50 50 95 Q30 110 10 115" stroke="#9B6B3F" stroke-width="1.8" fill="none" opacity="0.4" stroke-linecap="round"/>
+          <ellipse cx="98" cy="40" rx="14" ry="6" fill="#D4B896" opacity="0.5" transform="rotate(-30 98 40)"/>
+          <ellipse cx="78" cy="60" rx="16" ry="7" fill="#D4B896" opacity="0.5" transform="rotate(-50 78 60)"/>
+          <ellipse cx="60" cy="80" rx="13" ry="6" fill="#D4A5A5" opacity="0.5" transform="rotate(-60 60 80)"/>
+          <ellipse cx="40" cy="98" rx="15" ry="7" fill="#9BB593" opacity="0.5" transform="rotate(-75 40 98)"/>
+        </svg>
+
         <div class="export-badge">三好感恩共好日記・週回顧</div>
         <div class="export-dates">{{ weeklySummary.startDate }} ～ {{ weeklySummary.endDate }}</div>
 
@@ -132,36 +148,61 @@ async function downloadPng() {
 }
 
 .export-card {
-  border-radius: 22px;
-  padding: 22px 18px;
-  background: linear-gradient(155deg, #BC8F5A 0%, #9B6B3F 48%, #4F6B47 100%);
-  color: #ffffff;
-  box-shadow: 0 16px 32px -12px rgba(180, 83, 9, 0.45);
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  padding: 24px 20px;
+  color: #4A3A2E;
+  background:
+    radial-gradient(ellipse 60% 40% at 15% 15%, rgba(212, 165, 165, 0.45) 0%, transparent 60%),
+    radial-gradient(ellipse 55% 45% at 85% 85%, rgba(155, 181, 147, 0.4) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 50% 50%, rgba(255, 248, 225, 0.6) 0%, transparent 70%),
+    linear-gradient(165deg, #FAF5EC 0%, #F3E9D7 55%, #E8D4B0 100%);
+  box-shadow: 0 16px 32px -12px rgba(155, 107, 63, 0.3);
 }
 
+.deco {
+  position: absolute;
+  width: 110px;
+  height: 110px;
+  pointer-events: none;
+}
+
+.deco-tl { top: -6px; left: -6px; }
+.deco-br { bottom: -6px; right: -6px; }
+
 .export-badge {
+  position: relative;
   display: inline-block;
-  padding: 4px 10px;
+  padding: 5px 12px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.75);
+  color: #7A5533;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 800;
+  border: 1px solid rgba(188, 143, 90, 0.3);
 }
 
 .export-dates {
-  margin-top: 8px;
-  font-size: 12px;
-  opacity: 0.92;
+  position: relative;
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #6B5A4A;
+  letter-spacing: 0.04em;
 }
 
 .export-hero {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-around;
   margin: 18px 0 14px;
-  padding: 14px 10px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.16);
+  padding: 16px 10px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
 }
 
 .export-metric {
@@ -170,23 +211,26 @@ async function downloadPng() {
 
 .export-metric .num {
   display: block;
-  font-size: 30px;
+  font-size: 34px;
   font-weight: 900;
-  line-height: 1.1;
+  line-height: 1.05;
+  color: #9B6B3F;
 }
 
 .export-metric .unit {
   font-size: 11px;
-  opacity: 0.92;
+  color: #7A6B5A;
+  font-weight: 600;
 }
 
 .divider {
   width: 1px;
-  height: 38px;
-  background: rgba(255, 255, 255, 0.35);
+  height: 42px;
+  background: rgba(155, 107, 63, 0.3);
 }
 
 .export-pills {
+  position: relative;
   display: flex;
   justify-content: space-between;
   gap: 6px;
@@ -196,37 +240,33 @@ async function downloadPng() {
 .epill {
   flex: 1;
   text-align: center;
-  padding: 6px 4px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.92);
+  padding: 7px 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.82);
   font-size: 11px;
   font-weight: 800;
+  border: 1px solid rgba(255, 255, 255, 0.6);
 }
 
-.epill.do {
-  color: #4F6B47;
-}
-
-.epill.speak {
-  color: #7A5533;
-}
-
-.epill.think {
-  color: #be185d;
-}
+.epill.do { color: #4F6B47; }
+.epill.speak { color: #7A5533; }
+.epill.think { color: #9C6B6B; }
 
 .export-quote {
-  padding: 14px;
+  position: relative;
+  padding: 14px 16px;
   border-radius: 14px;
-  background: rgba(255, 251, 235, 0.96);
+  background: rgba(255, 248, 225, 0.88);
   color: #4A3A2E;
+  border: 1px solid rgba(212, 184, 150, 0.4);
 }
 
 .export-quote .qt {
   margin: 0 0 6px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
-  line-height: 1.55;
+  line-height: 1.6;
+  font-family: 'Noto Serif TC', 'Source Han Serif TC', PMingLiU, serif;
 }
 
 .export-quote .qs {
@@ -237,11 +277,13 @@ async function downloadPng() {
 }
 
 .export-footer {
+  position: relative;
   display: flex;
   justify-content: space-between;
   margin-top: 14px;
   font-size: 11px;
-  opacity: 0.9;
+  color: #6B5A4A;
+  font-weight: 600;
 }
 
 .actions {
