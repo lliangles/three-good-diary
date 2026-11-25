@@ -134,7 +134,7 @@ async function downloadPng() {
 .export-card {
   border-radius: 22px;
   padding: 22px 18px;
-  background: linear-gradient(155deg, #f59e0b 0%, #d97706 48%, #059669 100%);
+  background: linear-gradient(155deg, #BC8F5A 0%, #9B6B3F 48%, #4F6B47 100%);
   color: #ffffff;
   box-shadow: 0 16px 32px -12px rgba(180, 83, 9, 0.45);
 }
@@ -204,11 +204,11 @@ async function downloadPng() {
 }
 
 .epill.do {
-  color: #059669;
+  color: #4F6B47;
 }
 
 .epill.speak {
-  color: #b45309;
+  color: #7A5533;
 }
 
 .epill.think {
@@ -219,7 +219,7 @@ async function downloadPng() {
   padding: 14px;
   border-radius: 14px;
   background: rgba(255, 251, 235, 0.96);
-  color: #78350f;
+  color: #4A3A2E;
 }
 
 .export-quote .qt {
@@ -233,7 +233,7 @@ async function downloadPng() {
   margin: 0;
   font-size: 11px;
   text-align: right;
-  color: #b45309;
+  color: #7A5533;
 }
 
 .export-footer {

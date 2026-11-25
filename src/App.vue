@@ -13,18 +13,12 @@
 
     <router-view v-else @notify="showToast" />
 
-    <!-- 拇指區底部導覽列 -->
+    <!-- 拇指區底部導覽列（寫日記已在 LINE 聊天室與 Rich Menu，不重複置於 LIFF） -->
     <nav class="thumb-nav" aria-label="主導覽">
       <router-link to="/" class="nav-item" :class="{ active: route.path === '/' }">
         <PhCalendar :size="22" weight="duotone" />
         <span>三好日曆</span>
       </router-link>
-
-      <button type="button" class="nav-item cta" @click="handleQuickWrite">
-        <PhPenNib :size="22" weight="bold" />
-        <span>寫今日感恩</span>
-      </button>
-
       <router-link to="/friends" class="nav-item" :class="{ active: route.path === '/friends' }">
         <PhUsersThree :size="22" weight="duotone" />
         <span>共好夥伴</span>
@@ -36,11 +30,11 @@
 <script setup>
 import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
-import { PhCalendar, PhPenNib, PhUsersThree } from '@phosphor-icons/vue';
+import { PhCalendar, PhUsersThree } from '@phosphor-icons/vue';
 import { useLiff } from './composables/useLiff.js';
 
 const route = useRoute();
-const { state: liffState, init, openWriteDiaryInLine } = useLiff();
+const { state: liffState, init } = useLiff();
 const toastMessage = ref('');
 let toastTimer = null;
 
@@ -50,13 +44,6 @@ function showToast(msg) {
   toastTimer = setTimeout(() => {
     toastMessage.value = '';
   }, 2800);
-}
-
-function handleQuickWrite() {
-  const opened = openWriteDiaryInLine();
-  if (!opened) {
-    showToast('請於 LINE 官方帳號聊天室點擊「寫今日感恩」即可打卡 🌱');
-  }
 }
 
 onMounted(() => {
@@ -70,8 +57,8 @@ onMounted(() => {
   padding: 8px 12px;
   border-radius: 12px;
   background: rgba(254, 243, 199, 0.9);
-  border: 1px solid #fde68a;
-  color: #92400e;
+  border: 1px solid #E8D4B0;
+  color: #6B5A4A;
   font-size: 12px;
   font-weight: 600;
   text-align: center;

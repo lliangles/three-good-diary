@@ -3,7 +3,7 @@
     <!-- 隱私邊界承諾卡 -->
     <section class="glass-card privacy-card">
       <div class="privacy-head">
-        <PhShieldCheck :size="22" weight="fill" color="#059669" />
+        <PhShieldCheck :size="22" weight="fill" color="#4F6B47" />
         <h2>隱私友善共好圈</h2>
       </div>
       <p>
@@ -296,13 +296,13 @@ onMounted(() => {
 .privacy-head h2 {
   margin: 0;
   font-size: 16px;
-  color: #065f46;
+  color: #3F5137;
 }
 
 .privacy-card p {
   margin: 0;
   font-size: 13px;
-  color: #047857;
+  color: #4F6B47;
 }
 
 .code-box {
@@ -401,7 +401,7 @@ onMounted(() => {
 }
 
 .avatar.lit {
-  border-color: #10b981;
+  border-color: #7A9471;
   background: var(--gold-100);
   color: var(--gold-800);
 }

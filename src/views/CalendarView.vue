@@ -1,29 +1,30 @@
 <template>
   <div class="stack">
-    <!-- 頂部問候與連續打卡摘要 -->
+    <!-- Hero：問候 + 連續打卡 + 蓮花階段（一卡搞定） -->
     <header class="hero-card glass-card">
-      <div class="hero-row">
+      <div class="hero-head">
         <div>
           <p class="hero-sub">做好事・說好話・存好心</p>
           <h1 class="hero-title">{{ greeting }}，{{ data?.user?.display_name || '共好夥伴' }}</h1>
         </div>
-        <div class="streak-badge">
-          <span class="streak-num">{{ data?.user?.streak_days ?? 0 }}</span>
-          <span class="streak-lbl">連續天數</span>
-        </div>
+        <button
+          type="button"
+          class="weekly-chip"
+          @click="showWeeklyModal = true"
+          aria-label="週回顧圖卡"
+        >
+          <PhSparkle :size="14" weight="fill" />
+          <span>週回顧</span>
+        </button>
       </div>
 
-      <div class="hero-status">
-        <span v-if="data?.user?.checked_in_today" class="pill pill-do">
-          ✅ 今日已完成三好打卡
-        </span>
-        <span v-else class="pill pill-speak">
-          🌱 今日還沒點亮善念，點下方按鈕 3 秒完成
-        </span>
-        <button type="button" class="btn btn-soft small-btn" @click="showWeeklyModal = true">
-          <PhSparkle :size="15" weight="fill" />
-          <span>週回顧圖卡</span>
-        </button>
+      <div v-if="data" class="hero-streak">
+        <div class="streak-num">{{ data.user.streak_days ?? 0 }}</div>
+        <div class="streak-meta">
+          <span class="streak-lbl">連續善念天數</span>
+          <span v-if="data.user.checked_in_today" class="pill pill-do">✅ 今日已點亮</span>
+          <span v-else class="pill pill-speak">🌱 今日尚未打卡</span>
+        </div>
       </div>
     </header>
 
@@ -48,14 +49,6 @@
         :total="data.stats.total"
         :good-counts="data.stats.goodCounts"
       />
-
-      <section class="glass-card next-cta">
-        <p class="next-text">想看看摯友今天有沒有點亮三好燈號，送出一份「給人歡喜」嗎？</p>
-        <router-link to="/friends" class="btn btn-emerald full-btn">
-          <PhHeart :size="18" weight="fill" />
-          <span>前往共好夥伴動態</span>
-        </router-link>
-      </section>
     </template>
 
     <DiaryModal
@@ -77,7 +70,7 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue';
-import { PhHeart, PhSparkle } from '@phosphor-icons/vue';
+import { PhSparkle } from '@phosphor-icons/vue';
 import DiaryModal from '../components/DiaryModal.vue';
 import GoodCalendar from '../components/GoodCalendar.vue';
 import LotusGrowth from '../components/LotusGrowth.vue';
@@ -122,70 +115,85 @@ onMounted(() => {
 .stack {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .hero-card {
-  background: linear-gradient(145deg, rgba(255, 251, 235, 0.96) 0%, rgba(255, 255, 255, 0.88) 100%);
+  background: linear-gradient(145deg, rgba(250, 245, 236, 0.96) 0%, rgba(255, 255, 255, 0.88) 100%);
+  padding: 16px 18px;
 }
 
-.hero-row {
+.hero-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
 .hero-sub {
   margin: 0 0 2px;
   font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   color: var(--gold-600);
 }
 
 .hero-title {
   margin: 0;
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 800;
   color: var(--gold-900);
+  line-height: 1.3;
 }
 
-.streak-badge {
-  min-width: 72px;
-  padding: 8px 10px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-  color: #ffffff;
-  text-align: center;
-  box-shadow: 0 6px 14px -4px rgba(217, 119, 6, 0.45);
+.weekly-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgba(212, 184, 150, 0.22);
+  color: var(--gold-800);
+  border: 1px solid rgba(188, 143, 90, 0.3);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.weekly-chip:active {
+  transform: scale(0.96);
+}
+
+.hero-streak {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(188, 143, 90, 0.22);
 }
 
 .streak-num {
-  display: block;
-  font-size: 22px;
+  font-size: 38px;
   font-weight: 900;
-  line-height: 1.05;
+  color: var(--gold-700, #9B6B3F);
+  line-height: 1;
+  min-width: 50px;
+  text-align: center;
+}
+
+.streak-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .streak-lbl {
-  font-size: 10px;
-  opacity: 0.92;
-}
-
-.hero-status {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 14px;
-  flex-wrap: wrap;
-}
-
-.small-btn {
-  padding: 7px 12px;
   font-size: 12px;
-  border-radius: 999px;
+  color: var(--text-sub);
+  font-weight: 600;
 }
 
 .center-msg {
@@ -196,21 +204,6 @@ onMounted(() => {
 }
 
 .error-text {
-  color: #dc2626;
-}
-
-.next-cta {
-  text-align: center;
-}
-
-.next-text {
-  margin: 0 0 12px;
-  font-size: 13px;
-  color: var(--text-sub);
-}
-
-.full-btn {
-  width: 100%;
-  text-decoration: none;
+  color: #9C4040;
 }
 </style>

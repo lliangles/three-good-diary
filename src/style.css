@@ -1,23 +1,23 @@
 :root {
-  --gold-50: #fffbeb;
-  --gold-100: #fef3c7;
-  --gold-200: #fde68a;
-  --gold-400: #fbbf24;
-  --gold-500: #f59e0b;
-  --gold-600: #d97706;
-  --gold-800: #92400e;
-  --gold-900: #78350f;
+  --gold-50: #FAF5EC;
+  --gold-100: #F3E9D7;
+  --gold-200: #E8D4B0;
+  --gold-400: #D4B896;
+  --gold-500: #BC8F5A;
+  --gold-600: #9B6B3F;
+  --gold-800: #6B5A4A;
+  --gold-900: #4A3A2E;
 
-  --do-good: #059669;
-  --do-good-bg: #ecfdf5;
-  --speak-good: #d97706;
-  --speak-good-bg: #fffbeb;
-  --think-good: #db2777;
-  --think-good-bg: #fdf2f8;
+  --do-good: #4F6B47;
+  --do-good-bg: #EDF2E7;
+  --speak-good: #9B6B3F;
+  --speak-good-bg: #FAF5EC;
+  --think-good: #9C6B6B;
+  --think-good-bg: #F6EDE7;
 
-  --text-main: #1f2937;
-  --text-sub: #6b7280;
-  --text-muted: #9ca3af;
+  --text-main: #3F352C;
+  --text-sub: #7A6B5A;
+  --text-muted: #A89B86;
   --surface: rgba(255, 255, 255, 0.84);
   --surface-strong: rgba(255, 255, 255, 0.95);
   --border-soft: rgba(245, 158, 11, 0.18);
@@ -38,7 +38,7 @@ body {
   min-height: 100%;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
   color: var(--text-main);
-  background: radial-gradient(circle at 15% 10%, #fef3c7 0%, #fffbeb 42%, #f0fdf4 100%);
+  background: radial-gradient(circle at 15% 10%, #F3E9D7 0%, #FAF5EC 42%, #ECF0E5 100%);
   background-attachment: fixed;
   line-height: 1.55;
 }
@@ -131,13 +131,13 @@ input {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  background: linear-gradient(135deg, #BC8F5A 0%, #9B6B3F 100%);
   color: #ffffff;
   box-shadow: 0 6px 16px -4px rgba(217, 119, 6, 0.45);
 }
 
 .btn-emerald {
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  background: linear-gradient(135deg, #7A9471 0%, #4F6B47 100%);
   color: #ffffff;
   box-shadow: 0 6px 16px -4px rgba(5, 150, 105, 0.38);
 }
@@ -162,7 +162,7 @@ input {
   max-width: calc(100vw - 32px);
   padding: 10px 16px;
   border-radius: 999px;
-  background: #1f2937;
+  background: #3F352C;
   color: #ffffff;
   font-size: 13px;
   font-weight: 600;
@@ -217,10 +217,10 @@ input {
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-top: 1px solid var(--border-soft);
-  padding: 8px 16px calc(10px + env(safe-area-inset-bottom));
+  padding: 10px 24px calc(10px + env(safe-area-inset-bottom));
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 8px;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
 }
 
 .nav-item {
@@ -228,12 +228,12 @@ input {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  padding: 6px 4px;
+  gap: 4px;
+  padding: 8px 4px;
   border-radius: 14px;
   text-decoration: none;
   color: var(--text-sub);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   border: none;
   background: transparent;
@@ -243,10 +243,4 @@ input {
 .nav-item.active {
   color: var(--gold-600);
   background: var(--gold-50);
-}
-
-.nav-item.cta {
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-  color: #ffffff;
-  box-shadow: 0 6px 14px -4px rgba(217, 119, 6, 0.45);
 }

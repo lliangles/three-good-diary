@@ -59,9 +59,9 @@ const chartData = computed(() => ({
         props.goodCounts['存好心'] || 0
       ],
       backgroundColor: 'rgba(245, 158, 11, 0.25)',
-      borderColor: '#D97706',
+      borderColor: '#9B6B3F',
       borderWidth: 2,
-      pointBackgroundColor: ['#059669', '#D97706', '#DB2777'],
+      pointBackgroundColor: ['#4F6B47', '#9B6B3F', '#9C6B6B'],
       pointBorderColor: '#FFFFFF',
       pointRadius: 5
     }
@@ -87,7 +87,7 @@ const chartOptions = computed(() => {
         angleLines: { color: 'rgba(180, 83, 9, 0.14)' },
         pointLabels: {
           font: { size: 13, weight: 'bold' },
-          color: '#78350F'
+          color: '#4A3A2E'
         }
       }
     },

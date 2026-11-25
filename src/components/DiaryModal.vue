@@ -119,7 +119,7 @@ const goodClass = computed(() => {
 }
 
 .private-block {
-  background: #f9fafb;
+  background: #F8F5EE;
   border: 1px solid #e5e7eb;
 }
 
@@ -128,32 +128,32 @@ const goodClass = computed(() => {
 }
 
 .ai-block {
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
+  background: #EDF2E7;
+  border: 1px solid #C3CFBB;
 }
 
 .ai-block h4 {
-  color: #047857;
+  color: #4F6B47;
 }
 
 .quote-block {
-  background: #fffbeb;
-  border: 1px solid #fde68a;
+  background: #FAF5EC;
+  border: 1px solid #E8D4B0;
 }
 
 .quote-block h4 {
-  color: #b45309;
+  color: #7A5533;
 }
 
 .quote-text {
   font-weight: 700;
-  color: #78350f !important;
+  color: #4A3A2E !important;
   margin-bottom: 6px !important;
 }
 
 .quote-source {
   font-size: 12px !important;
-  color: #b45309 !important;
+  color: #7A5533 !important;
   text-align: right;
 }
 
