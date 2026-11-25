@@ -3,34 +3,38 @@
     <div class="modal-sheet">
       <div class="modal-top">
         <div>
-          <span class="date-label">📅 {{ diary.entry_date }}</span>
+          <span class="date-label"><PhCalendar :size="15" weight="duotone" /> {{ diary.entry_date }}</span>
           <div class="badge-row">
-            <span class="pill" :class="goodClass">{{ goodEmoji }} {{ diary.good_type }}</span>
-            <span class="pill pill-gold">🌿 {{ diary.four_gives }}</span>
-            <span class="pill mood-pill">{{ moodEmoji }} 心情 {{ diary.mood_score }}/5</span>
+            <span class="pill" :class="goodClass">
+              <component :is="goodIcon" :size="13" weight="duotone" /> {{ diary.good_type }}
+            </span>
+            <span class="pill pill-gold"><PhLeaf :size="13" weight="duotone" /> {{ diary.four_gives }}</span>
+            <span class="pill mood-pill">
+              <component :is="moodIcon" :size="13" weight="duotone" /> 心情 {{ diary.mood_score }}/5
+            </span>
           </div>
         </div>
         <button type="button" class="close-btn" aria-label="關閉" @click="emit('close')">✕</button>
       </div>
 
       <div class="block private-block">
-        <h4>🔒 我的私密感恩紀錄（僅自己可見）</h4>
+        <h4><PhLock :size="13" weight="duotone" /> 我的私密感恩紀錄（僅自己可見）</h4>
         <p>{{ diary.content }}</p>
       </div>
 
       <div class="block ai-block">
-        <h4>✨ AI 暖心回應</h4>
+        <h4><PhSparkle :size="13" weight="duotone" /> AI 暖心回應</h4>
         <p>{{ diary.ai_reply }}</p>
       </div>
 
       <div v-if="diary.matched_quote" class="block quote-block">
-        <h4>📜 當日配對法語</h4>
+        <h4><PhScroll :size="13" weight="duotone" /> 當日配對法語</h4>
         <p class="quote-text">「{{ diary.matched_quote.text }}」</p>
         <p class="quote-source">—— 摘自 {{ diary.matched_quote.source }}</p>
       </div>
 
       <button type="button" class="btn btn-primary full-btn" @click="emit('close')">
-        收進心裡 💛
+        收進心裡
       </button>
     </div>
   </div>
@@ -38,6 +42,10 @@
 
 <script setup>
 import { computed } from 'vue';
+import {
+  PhCalendar, PhFlower, PhHeart, PhLeaf, PhLock, PhScroll, PhSparkle, PhSun,
+  PhSmiley, PhSmileyMeh, PhSmileyNervous, PhSmileySad, PhSmileyWink
+} from '@phosphor-icons/vue';
 
 const props = defineProps({
   diary: { type: Object, required: true }
@@ -45,14 +53,13 @@ const props = defineProps({
 
 const emit = defineEmits(['close']);
 
-const MOODS = { 1: '😢', 2: '😔', 3: '😐', 4: '🙂', 5: '😊' };
+const MOOD_ICON = { 1: PhSmileySad, 2: PhSmileyNervous, 3: PhSmileyMeh, 4: PhSmiley, 5: PhSmileyWink };
+const moodIcon = computed(() => MOOD_ICON[props.diary.mood_score] || PhSmiley);
 
-const moodEmoji = computed(() => MOODS[props.diary.mood_score] || '🙂');
-
-const goodEmoji = computed(() => {
-  if (props.diary.good_type === '做好事') return '☀️';
-  if (props.diary.good_type === '說好話') return '🌸';
-  return '💖';
+const goodIcon = computed(() => {
+  if (props.diary.good_type === '做好事') return PhSun;
+  if (props.diary.good_type === '說好話') return PhFlower;
+  return PhHeart;
 });
 
 const goodClass = computed(() => {
@@ -71,7 +78,9 @@ const goodClass = computed(() => {
 }
 
 .date-label {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: 16px;
   font-weight: 800;
   color: var(--gold-900);
@@ -85,7 +94,7 @@ const goodClass = computed(() => {
 }
 
 .mood-pill {
-  background: #f3f4f6;
+  background: #F0E9DC;
   color: var(--text-main);
 }
 
@@ -94,7 +103,7 @@ const goodClass = computed(() => {
   height: 32px;
   border-radius: 999px;
   border: none;
-  background: #f3f4f6;
+  background: #F0E9DC;
   color: var(--text-sub);
   font-weight: 700;
   cursor: pointer;
@@ -107,6 +116,9 @@ const goodClass = computed(() => {
 }
 
 .block h4 {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   margin: 0 0 6px;
   font-size: 12px;
   font-weight: 800;

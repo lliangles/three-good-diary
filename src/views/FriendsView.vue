@@ -14,7 +14,7 @@
     <!-- 個人專屬邀請碼與一鍵邀請 -->
     <section class="glass-card">
       <div class="section-title">
-        <span>🔑 我的共好邀請碼</span>
+        <span><PhKey :size="18" weight="duotone" /> 我的共好邀請碼</span>
         <span class="pill pill-gold">1 對 1 綁定</span>
       </div>
 
@@ -50,7 +50,7 @@
     <!-- 共好夥伴今日動態 -->
     <section class="glass-card">
       <div class="section-title">
-        <span>💞 今日共好動態（{{ friends.length }} 位夥伴）</span>
+        <span><PhHeartStraight :size="18" weight="duotone" /> 今日共好動態（{{ friends.length }} 位夥伴）</span>
         <span class="pill pill-do">{{ checkedCount }} 位已點亮</span>
       </div>
 
@@ -69,7 +69,7 @@
             <div class="friend-meta">
               <div class="name-row">
                 <strong>{{ friend.display_name }}</strong>
-                <span class="streak-mini">🔥 {{ friend.streak_days }}天</span>
+                <span class="streak-mini"><PhFlame :size="12" weight="duotone" /> {{ friend.streak_days }}天</span>
               </div>
               <div class="status-row">
                 <span
@@ -77,9 +77,9 @@
                   class="pill"
                   :class="badgeClass(friend.today_good_type)"
                 >
-                  {{ badgeEmoji(friend.today_good_type) }} {{ friend.today_good_type }}
+                  <component :is="badgeIcon(friend.today_good_type)" :size="13" weight="duotone" /> {{ friend.today_good_type }}
                 </span>
-                <span v-else class="status-wait">⏳ 今日集氣中</span>
+                <span v-else class="status-wait"><PhHourglass :size="12" weight="duotone" /> 今日集氣中</span>
               </div>
             </div>
           </div>
@@ -144,9 +144,15 @@ import { computed, onMounted, ref } from 'vue';
 import {
   PhBellRinging,
   PhCopy,
+  PhFlame,
+  PhFlower,
   PhHeart,
+  PhHeartStraight,
+  PhHourglass,
+  PhKey,
   PhPaperPlaneTilt,
   PhShieldCheck,
+  PhSun,
   PhX
 } from '@phosphor-icons/vue';
 import { useApi } from '../composables/useApi.js';
@@ -168,10 +174,10 @@ const confirmUnbind = ref(null);
 
 const checkedCount = computed(() => friends.value.filter((f) => f.checked_in_today).length);
 
-function badgeEmoji(goodType) {
-  if (goodType === '做好事') return '☀️';
-  if (goodType === '說好話') return '🌸';
-  return '💖';
+function badgeIcon(goodType) {
+  if (goodType === '做好事') return PhSun;
+  if (goodType === '說好話') return PhFlower;
+  return PhHeart;
 }
 
 function badgeClass(goodType) {
@@ -198,7 +204,7 @@ async function copyCode() {
   if (!inviteCode.value) return;
   try {
     await navigator.clipboard.writeText(inviteCode.value);
-    emit('notify', `已複製邀請碼 ${inviteCode.value} 🔑`);
+    emit('notify', `已複製邀請碼 ${inviteCode.value}`);
   } catch {
     emit('notify', `你的邀請碼：${inviteCode.value}`);
   }
@@ -209,9 +215,9 @@ async function handleShare() {
   try {
     const result = await shareInvite(inviteCode.value);
     if (result.method === 'line') {
-      emit('notify', '已開啟 LINE 好友分享選單 💛');
+      emit('notify', '已開啟 LINE 好友分享選單');
     } else {
-      emit('notify', '已複製邀請訊息，可直接貼給 LINE 好友 ✨');
+      emit('notify', '已複製邀請訊息，可直接貼給 LINE 好友');
     }
   } catch {
     emit('notify', '已取消分享');

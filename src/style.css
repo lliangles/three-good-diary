@@ -36,11 +36,12 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100%;
-  font-family: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+  font-family: 'Noto Serif TC', 'Source Han Serif TC', 'Source Han Serif TW', PMingLiU, MingLiU, STSong, '標楷體', KaiTi, DFKai-SB, serif;
   color: var(--text-main);
   background: radial-gradient(circle at 15% 10%, #F3E9D7 0%, #FAF5EC 42%, #ECF0E5 100%);
   background-attachment: fixed;
-  line-height: 1.55;
+  line-height: 1.6;
+  font-feature-settings: "palt" 1;
 }
 
 button,

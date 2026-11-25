@@ -2,7 +2,7 @@
   <div class="modal-backdrop" @click.self="emit('close')">
     <div class="modal-sheet">
       <div class="sheet-head">
-        <h3>✨ 每週善念摘要圖卡</h3>
+        <h3><PhSparkle :size="16" weight="duotone" /> 每週善念摘要圖卡</h3>
         <button type="button" class="close-btn" aria-label="關閉" @click="emit('close')">✕</button>
       </div>
 
@@ -40,9 +40,9 @@
         </div>
 
         <div class="export-pills">
-          <span class="epill do">☀️ 做好事 {{ weekGoodCounts['做好事'] }}</span>
-          <span class="epill speak">🌸 說好話 {{ weekGoodCounts['說好話'] }}</span>
-          <span class="epill think">💖 存好心 {{ weekGoodCounts['存好心'] }}</span>
+          <span class="epill do"><PhSun :size="13" weight="duotone" /> 做好事 {{ weekGoodCounts['做好事'] }}</span>
+          <span class="epill speak"><PhFlower :size="13" weight="duotone" /> 說好話 {{ weekGoodCounts['說好話'] }}</span>
+          <span class="epill think"><PhHeart :size="13" weight="duotone" /> 存好心 {{ weekGoodCounts['存好心'] }}</span>
         </div>
 
         <div class="export-quote">
@@ -51,7 +51,7 @@
         </div>
 
         <div class="export-footer">
-          <span>🪷 蓮花階段：{{ lotusName }}</span>
+          <span><PhFlowerLotus :size="12" weight="duotone" /> 蓮花階段：{{ lotusName }}</span>
           <span>做好事・說好話・存好心</span>
         </div>
       </div>
@@ -69,7 +69,9 @@
 <script setup>
 import { computed, ref } from 'vue';
 import html2canvas from 'html2canvas';
-import { PhDownloadSimple } from '@phosphor-icons/vue';
+import {
+  PhDownloadSimple, PhFlower, PhFlowerLotus, PhHeart, PhSparkle, PhSun
+} from '@phosphor-icons/vue';
 
 const props = defineProps({
   weeklySummary: { type: Object, required: true },
@@ -112,10 +114,10 @@ async function downloadPng() {
     link.download = `三好善念週回顧_${props.weeklySummary.endDate}.png`;
     link.href = canvas.toDataURL('image/png');
     link.click();
-    emit('notify', '已下載每週善念摘要圖卡 ✨');
+    emit('notify', '已下載每週善念摘要圖卡');
   } catch (err) {
     console.error('html2canvas error:', err);
-    emit('notify', '圖卡產生失敗，可直接截圖保存 💛');
+    emit('notify', '圖卡產生失敗，可直接截圖保存');
   } finally {
     exporting.value = false;
   }

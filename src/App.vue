@@ -3,7 +3,8 @@
     <div v-if="toastMessage" class="toast">{{ toastMessage }}</div>
 
     <div v-if="liffState.demoMode" class="demo-banner">
-      <span>🧪 匿名預覽模式（部署 LINE LIFF 後自動切換為正式帳號資料）</span>
+      <PhFlask :size="16" weight="duotone" />
+      <span>匿名預覽模式（部署 LINE LIFF 後自動切換為正式帳號資料）</span>
     </div>
 
     <div v-if="!liffState.ready" class="loading-box glass-card">
@@ -30,7 +31,7 @@
 <script setup>
 import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
-import { PhCalendar, PhUsersThree } from '@phosphor-icons/vue';
+import { PhCalendar, PhFlask, PhUsersThree } from '@phosphor-icons/vue';
 import { useLiff } from './composables/useLiff.js';
 
 const route = useRoute();
@@ -53,15 +54,18 @@ onMounted(() => {
 
 <style scoped>
 .demo-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   margin-bottom: 12px;
   padding: 8px 12px;
   border-radius: 12px;
-  background: rgba(254, 243, 199, 0.9);
+  background: rgba(243, 233, 215, 0.9);
   border: 1px solid #E8D4B0;
   color: #6B5A4A;
   font-size: 12px;
   font-weight: 600;
-  text-align: center;
 }
 
 .loading-box {

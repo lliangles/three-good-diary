@@ -22,8 +22,12 @@
         <div class="streak-num">{{ data.user.streak_days ?? 0 }}</div>
         <div class="streak-meta">
           <span class="streak-lbl">連續善念天數</span>
-          <span v-if="data.user.checked_in_today" class="pill pill-do">✅ 今日已點亮</span>
-          <span v-else class="pill pill-speak">🌱 今日尚未打卡</span>
+          <span v-if="data.user.checked_in_today" class="pill pill-do">
+            <PhCheckCircle :size="14" weight="fill" /> 今日已點亮
+          </span>
+          <span v-else class="pill pill-speak">
+            <PhPlant :size="14" weight="duotone" /> 今日尚未打卡
+          </span>
         </div>
       </div>
     </header>
@@ -70,7 +74,7 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue';
-import { PhSparkle } from '@phosphor-icons/vue';
+import { PhCheckCircle, PhPlant, PhSparkle } from '@phosphor-icons/vue';
 import DiaryModal from '../components/DiaryModal.vue';
 import GoodCalendar from '../components/GoodCalendar.vue';
 import LotusGrowth from '../components/LotusGrowth.vue';

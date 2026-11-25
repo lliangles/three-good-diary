@@ -11,9 +11,9 @@
     </div>
 
     <div class="legend">
-      <span class="pill pill-do">☀️ 做好事</span>
-      <span class="pill pill-speak">🌸 說好話</span>
-      <span class="pill pill-think">💖 存好心</span>
+      <span class="pill pill-do"><PhSun :size="13" weight="duotone" /> 做好事</span>
+      <span class="pill pill-speak"><PhFlower :size="13" weight="duotone" /> 說好話</span>
+      <span class="pill pill-think"><PhHeart :size="13" weight="duotone" /> 存好心</span>
     </div>
 
     <div class="weekdays">
@@ -36,7 +36,12 @@
         @click="cell.diary && emit('select', cell.diary)"
       >
         <span class="day-num">{{ cell.day }}</span>
-        <span class="day-emoji">{{ cell.emoji }}</span>
+        <span class="day-icon" v-if="cell.stampKey">
+          <PhSun v-if="cell.stampKey === 'do'" :size="14" weight="fill" />
+          <PhFlower v-else-if="cell.stampKey === 'speak'" :size="14" weight="fill" />
+          <PhHeart v-else-if="cell.stampKey === 'think'" :size="14" weight="fill" />
+        </span>
+        <span v-else class="day-icon empty-slot"></span>
       </button>
     </div>
 
@@ -46,7 +51,7 @@
 
 <script setup>
 import { computed } from 'vue';
-import { PhCaretLeft, PhCaretRight } from '@phosphor-icons/vue';
+import { PhCaretLeft, PhCaretRight, PhFlower, PhHeart, PhSun } from '@phosphor-icons/vue';
 
 const props = defineProps({
   month: { type: String, required: true },
@@ -59,9 +64,9 @@ const emit = defineEmits(['change-month', 'select']);
 const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
 
 const STAMP_MAP = {
-  做好事: { emoji: '☀️', cls: 'stamp-do' },
-  說好話: { emoji: '🌸', cls: 'stamp-speak' },
-  存好心: { emoji: '💖', cls: 'stamp-think' }
+  做好事: { key: 'do', cls: 'stamp-do' },
+  說好話: { key: 'speak', cls: 'stamp-speak' },
+  存好心: { key: 'think', cls: 'stamp-think' }
 };
 
 const monthMeta = computed(() => {
@@ -99,7 +104,7 @@ const dayCells = computed(() => {
       day: d,
       dateStr,
       diary,
-      emoji: stamp ? stamp.emoji : '',
+      stampKey: stamp ? stamp.key : '',
       stampClass: stamp ? stamp.cls : ''
     });
   }
@@ -218,11 +223,16 @@ function shiftMonth(delta) {
   line-height: 1.1;
 }
 
-.day-emoji {
-  font-size: 15px;
-  line-height: 1.2;
+.day-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 18px;
 }
+
+.stamp-do .day-icon { color: var(--do-good); }
+.stamp-speak .day-icon { color: var(--speak-good); }
+.stamp-think .day-icon { color: var(--think-good); }
 
 .cal-hint {
   margin: 12px 0 0;

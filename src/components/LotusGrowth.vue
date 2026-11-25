@@ -1,7 +1,7 @@
 <template>
   <section class="glass-card lotus-card">
     <div class="section-title">
-      <span>🪷 善念蓮花養成</span>
+      <span><PhFlowerLotus :size="18" weight="duotone" /> 善念蓮花養成</span>
       <span class="pill pill-gold">第 {{ lotus.stage }} / 4 階・{{ lotus.name }}</span>
     </div>
 
@@ -88,6 +88,8 @@
 </template>
 
 <script setup>
+import { PhFlowerLotus } from '@phosphor-icons/vue';
+
 defineProps({
   streakDays: { type: Number, default: 0 },
   lotus: {

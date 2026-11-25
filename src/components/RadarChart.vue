@@ -1,7 +1,7 @@
 <template>
   <section class="glass-card">
     <div class="section-title">
-      <span>📊 三好屬性平衡雷達</span>
+      <span><PhChartLineUp :size="18" weight="duotone" /> 三好屬性平衡雷達</span>
       <span class="pill pill-gold">累計 {{ total }} 則</span>
     </div>
 
@@ -11,15 +11,18 @@
 
     <div class="counts-row">
       <div class="count-box do">
-        <span class="label">☀️ 做好事</span>
+        <PhSun :size="16" weight="duotone" />
+        <span class="label">做好事</span>
         <strong>{{ goodCounts['做好事'] || 0 }}</strong>
       </div>
       <div class="count-box speak">
-        <span class="label">🌸 說好話</span>
+        <PhFlower :size="16" weight="duotone" />
+        <span class="label">說好話</span>
         <strong>{{ goodCounts['說好話'] || 0 }}</strong>
       </div>
       <div class="count-box think">
-        <span class="label">💖 存好心</span>
+        <PhHeart :size="16" weight="duotone" />
+        <span class="label">存好心</span>
         <strong>{{ goodCounts['存好心'] || 0 }}</strong>
       </div>
     </div>
@@ -37,6 +40,7 @@ import {
   Tooltip
 } from 'chart.js';
 import { Radar } from 'vue-chartjs';
+import { PhChartLineUp, PhFlower, PhHeart, PhSun } from '@phosphor-icons/vue';
 
 ChartJS.register(RadialLinearScale, PointElement, LineElement, Filler, Tooltip);
 
@@ -49,7 +53,7 @@ const props = defineProps({
 });
 
 const chartData = computed(() => ({
-  labels: ['☀️ 做好事', '🌸 說好話', '💖 存好心'],
+  labels: ['做好事', '說好話', '存好心'],
   datasets: [
     {
       label: '三好累積次數',
@@ -131,8 +135,14 @@ const chartOptions = computed(() => {
   color: var(--think-good);
 }
 
+.count-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
 .count-box .label {
-  display: block;
   font-size: 11px;
   font-weight: 700;
 }
