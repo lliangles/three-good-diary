@@ -180,6 +180,22 @@ export function buildDraftAckMessage(segmentCount) {
   };
 }
 
+// AI 不確定時請使用者自己挑三好分類
+export function buildGoodTypePickerMessage() {
+  return {
+    type: 'text',
+    text: 'AI 一時抓不準今天的內容算哪一好，由你自己選比較準：你覺得今天這件事比較接近哪一好？',
+    quickReply: {
+      items: [
+        { type: 'action', action: { type: 'message', label: '做好事', text: '選：做好事' } },
+        { type: 'action', action: { type: 'message', label: '說好話', text: '選：說好話' } },
+        { type: 'action', action: { type: 'message', label: '存好心', text: '選：存好心' } },
+        { type: 'action', action: { type: 'message', label: '取消', text: '取消' } }
+      ]
+    }
+  };
+}
+
 // 問心情分數 1-5，Quick Reply
 export function buildMoodQuickReply(previewText) {
   return {

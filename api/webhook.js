@@ -4,6 +4,7 @@ import {
   buildDiaryReplyFlex,
   buildDraftAckMessage,
   buildDraftPreviewFlex,
+  buildGoodTypePickerMessage,
   buildGroupProgressFlex,
   buildMoodQuickReply,
   getGroupMemberProfile,
@@ -25,6 +26,11 @@ const START_DRAFT_WORDS = new Set([
   '寫日記', '寫今日感恩', '我想寫今天的感恩日記', '今日提問', '打卡'
 ]);
 const MOOD_VALUES = new Set(['1', '2', '3', '4', '5']);
+const MANUAL_TAG_MAP = {
+  '選：做好事': '做好事', '選做好事': '做好事', '做好事': '做好事',
+  '選：說好話': '說好話', '選說好話': '說好話', '說好話': '說好話',
+  '選：存好心': '存好心', '選存好心': '存好心', '存好心': '存好心'
+};
 
 // 關閉自動 JSON 解析，保留原始位元組以供 LINE HMAC-SHA256 簽章驗證
 export const config = {
@@ -341,6 +347,23 @@ async function handleUserEvent(event) {
           await replyMessage(replyToken, { type: 'text', text: '你還沒輸入任何內容喔，寫一句今天的小感恩再打「完成」。' });
           return;
         }
+        if (result.tooShort) {
+          await replyMessage(replyToken, {
+            type: 'text',
+            text: '這段有點太短，AI 不太抓得到今天的感受。再多寫一兩句看看吧——發生什麼、心裡的感受、或對誰說了什麼都可以。寫完再打「完成」。',
+            quickReply: {
+              items: [
+                { type: 'action', action: { type: 'message', label: '完成', text: '完成' } },
+                { type: 'action', action: { type: 'message', label: '取消', text: '取消' } }
+              ]
+            }
+          });
+          return;
+        }
+        if (result.needsManualTag) {
+          await replyMessage(replyToken, buildGoodTypePickerMessage());
+          return;
+        }
         const previewText = `已經幫你整理好了，分類是「${result.analysis.good_type}」。\n\n在存檔之前，今天的心情你覺得幾分？`;
         await replyMessage(replyToken, buildMoodQuickReply(previewText));
         return;
@@ -352,18 +375,37 @@ async function handleUserEvent(event) {
     }
 
     case 'awaiting_mood': {
+      const analysis = user.draft_analysis;
+      const segments = Array.isArray(user.draft_segments) ? user.draft_segments : [];
+      const merged = segments.join('\n').trim();
+
+      // 若 AI 無法分類，先要求使用者手動挑三好（三好是目標，不可由 AI 亂指派）
+      if (analysis?.needs_manual_tag) {
+        const picked = MANUAL_TAG_MAP[text];
+        if (!picked) {
+          await replyMessage(replyToken, buildGoodTypePickerMessage());
+          return;
+        }
+        const updatedAnalysis = { ...analysis, good_type: picked, needs_manual_tag: false };
+        await updateDraft(userId, { draft_analysis: updatedAnalysis });
+        const previewText = `好的，今天就記作「${picked}」。\n\n在存檔之前，今天的心情你覺得幾分？`;
+        await replyMessage(replyToken, buildMoodQuickReply(previewText));
+        return;
+      }
+
       if (!MOOD_VALUES.has(text)) {
         await replyMessage(replyToken, buildMoodQuickReply('請選今天心情的分數（1–5）。'));
         return;
       }
       const moodScore = Number.parseInt(text, 10);
       await updateDraft(userId, { draft_mood: moodScore, draft_state: 'awaiting_confirm' });
-      const analysis = user.draft_analysis;
-      const segments = Array.isArray(user.draft_segments) ? user.draft_segments : [];
-      const merged = segments.join('\n').trim();
       if (!analysis) {
         // 容錯：若分析結果遺失就重新跑一次
         const re = await finishDraft(userId, segments);
+        if (re.needsManualTag) {
+          await replyMessage(replyToken, buildGoodTypePickerMessage());
+          return;
+        }
         await replyMessage(replyToken, buildDraftPreviewFlex({ analysis: re.analysis, moodScore, mergedText: re.merged }));
         return;
       }
@@ -467,17 +509,22 @@ async function appendSegment(user, text) {
   return segments;
 }
 
+// 算「有意義字元數」：去掉空白、標點、數字等，避免 "。。。。。。" 被當成 6 字
+function meaningfulLength(s) {
+  return (s || '').replace(/[\s\p{P}\p{S}0-9]/gu, '').length;
+}
+
 async function finishDraft(userId, segments) {
   const merged = segments.join('\n').trim();
-  if (!merged) {
-    return { empty: true };
-  }
+  if (!merged) return { empty: true };
+  if (meaningfulLength(merged) < 6) return { tooShort: true };
+
   const analysis = await analyzeDiaryEntry({ text: merged });
   await updateDraft(userId, {
     draft_state: 'awaiting_mood',
     draft_analysis: analysis
   });
-  return { empty: false, analysis, merged };
+  return { empty: false, analysis, merged, needsManualTag: !!analysis.needs_manual_tag };
 }
 
 async function saveConfirmedDiary(user) {

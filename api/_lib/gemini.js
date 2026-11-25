@@ -58,9 +58,10 @@ ${getQuotesCatalogForPrompt()}`;
 }
 
 function normalizeResult(raw, fallbackText) {
-  const goodType = VALID_GOOD_TYPES.includes(raw?.good_type) ? raw.good_type : '存好心';
-  const fourGives = VALID_FOUR_GIVES.includes(raw?.four_gives) ? raw.four_gives : '給人歡喜';
-  const matchedQuote = raw?.matched_quote_id ? getQuoteById(raw.matched_quote_id) : pickFallbackQuote(goodType);
+  // Gemini 的 responseSchema 已 enum 強制回合法分類；若回了奇怪值，標 needs_manual_tag 讓使用者自己挑
+  const goodType = VALID_GOOD_TYPES.includes(raw?.good_type) ? raw.good_type : null;
+  const fourGives = VALID_FOUR_GIVES.includes(raw?.four_gives) ? raw.four_gives : '給人信心';
+  const matchedQuote = raw?.matched_quote_id ? getQuoteById(raw.matched_quote_id) : pickFallbackQuote(goodType || '說好話');
 
   return {
     transcript: (raw?.transcript || fallbackText || '').trim(),
@@ -69,27 +70,32 @@ function normalizeResult(raw, fallbackText) {
     four_gives: fourGives,
     matched_quote_id: matchedQuote.id,
     matched_quote: matchedQuote,
-    quote_reflection: (raw?.quote_reflection || '願這句溫暖的法語陪伴你帶著平靜與喜悅走向明天。').trim()
+    quote_reflection: (raw?.quote_reflection || '願這句溫暖的法語陪伴你帶著平靜與喜悅走向明天。').trim(),
+    needs_manual_tag: !goodType
   };
 }
 
+// 三好 = 目標而非預設分類；AI 不確定時 good_type 保持 null，讓使用者自己選
 function buildHeuristicFallback(text) {
   const content = (text || '').trim();
-  let goodType = '存好心';
-  if (/(幫|協助|讓座|環保|回收|志工|整理|借|送|分享|照顧)/.test(content)) {
+  let goodType = null;
+  if (/(幫|協助|讓座|環保|回收|志工|整理|借|送|分享|照顧|撿到|接送|做了|完成一件)/.test(content)) {
     goodType = '做好事';
-  } else if (/(謝謝|感謝|鼓勵|讚美|誇|道歉|聊天|安慰|說了|微笑)/.test(content)) {
+  } else if (/(覺察|覺得|體會|反思|心裡|想到|回想|靜心|察覺|珍惜|感恩|領悟|回望|回顧)/.test(content)) {
+    goodType = '存好心';
+  } else if (/(謝謝|感謝|鼓勵|讚美|誇|道歉|聊天|安慰|說了|微笑|打招呼|關心|問候)/.test(content)) {
     goodType = '說好話';
   }
-  const quote = pickFallbackQuote(goodType);
+  const quote = pickFallbackQuote(goodType || '說好話');
   return {
-    transcript: content || '完成今日語音感恩紀錄',
-    reply: `謝謝你記下今天的點滴！無論事情大小，願意回望並珍藏這份心意，就是最溫暖的「${goodType}」實踐。今天辛苦了，給自己一個溫柔的肯定吧！`,
-    good_type: goodType,
-    four_gives: quote.four_gives,
+    transcript: content || '完成今日感恩紀錄',
+    reply: '謝謝你記下今天的點滴。願意回望並珍藏這份心意，就是最溫暖的日常實踐。今天辛苦了，給自己一個溫柔的肯定吧。',
+    good_type: goodType, // null = 未分類，webhook 會請使用者自己挑
+    four_gives: '給人信心', // 四給可當安全預設
     matched_quote_id: quote.id,
     matched_quote: quote,
-    quote_reflection: '把日常的微小感動收進心裡，善念會在不知不覺中開花結果。'
+    quote_reflection: '把日常的微小感動收進心裡，善念會在不知不覺中開花結果。',
+    needs_manual_tag: !goodType
   };
 }
 
