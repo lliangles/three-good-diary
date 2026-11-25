@@ -150,33 +150,11 @@ export function buildDailyPromptMessage() {
   const prompt = DAILY_PROMPTS[Math.floor(Math.random() * DAILY_PROMPTS.length)];
   return {
     type: 'text',
-    text: `今日三好感恩時光\n\n${prompt}\n\n可以一句一句慢慢打，想到什麼就寫什麼。都寫完了就打「完成」，我會幫你整理成今天的日記，心情由你自己決定。\n\n（想取消就打「取消」）`,
+    text: `今日三好感恩時光\n\n${prompt}\n\n可以一句一句慢慢打，想到什麼就寫什麼——是誰、什麼事、什麼感覺都行。都寫完了打「完成」，我才會幫你整理成今日日記；心情幾分由你自己決定。\n\n（隨時打「取消」清掉重來）`,
     quickReply: {
       items: [
-        {
-          type: 'action',
-          action: {
-            type: 'message',
-            label: '被朋友溫柔幫忙',
-            text: '今天被身邊的朋友溫柔幫忙，心裡覺得很感謝。'
-          }
-        },
-        {
-          type: 'action',
-          action: {
-            type: 'message',
-            label: '完成並整理日記',
-            text: '完成'
-          }
-        },
-        {
-          type: 'action',
-          action: {
-            type: 'message',
-            label: '取消',
-            text: '取消'
-          }
-        }
+        { type: 'action', action: { type: 'message', label: '完成', text: '完成' } },
+        { type: 'action', action: { type: 'message', label: '取消', text: '取消' } }
       ]
     }
   };

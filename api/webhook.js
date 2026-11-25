@@ -373,8 +373,14 @@ async function handleUserEvent(event) {
 
     case 'awaiting_confirm': {
       if (CONFIRM_WORDS.has(text)) {
-        const { analysis, nextStreak, isMilestone } = await saveConfirmedDiary(user);
-        await replyMessage(replyToken, buildDiaryReplyFlex({ analysis, streakDays: nextStreak, isMilestone }));
+        const { analysis, nextStreak, isMilestone, overwritten } = await saveConfirmedDiary(user);
+        const reply = overwritten
+          ? [
+              { type: 'text', text: '已覆蓋你今天先前的日記，連續天數不變。' },
+              buildDiaryReplyFlex({ analysis, streakDays: nextStreak, isMilestone })
+            ]
+          : buildDiaryReplyFlex({ analysis, streakDays: nextStreak, isMilestone });
+        await replyMessage(replyToken, reply);
         return;
       }
       if (REWRITE_WORDS.has(text)) {
@@ -482,11 +488,13 @@ async function saveConfirmedDiary(user) {
   const analysis = user.draft_analysis || await analyzeDiaryEntry({ text: merged });
   const moodScore = Math.min(5, Math.max(1, Number.parseInt(user.draft_mood, 10) || 3));
 
-  const isFirstCheckinToday = user.last_checkin_date !== todayStr;
+  const alreadyCheckedInToday = user.last_checkin_date === todayStr;
   const nextStreak = calculateNextStreak(user.last_checkin_date, user.streak_days, todayStr);
-  const isMilestone = isFirstCheckinToday && [3, 7, 14, 30].includes(nextStreak);
+  // 里程碑只在「今天第一次確認」時放
+  const isMilestone = !alreadyCheckedInToday && [3, 7, 14, 30].includes(nextStreak);
 
-  const { error: insertErr } = await supabase.from('diaries').insert({
+  // UPSERT：同一使用者同一天只會有一筆日記。若當日已有舊版，這次確認會覆蓋原文、AI 回應、法語、心情。
+  const { error: upsertErr } = await supabase.from('diaries').upsert({
     line_user_id: user.line_user_id,
     entry_date: todayStr,
     content: analysis.transcript || merged || '感恩日記',
@@ -495,8 +503,8 @@ async function saveConfirmedDiary(user) {
     four_gives: analysis.four_gives,
     mood_score: moodScore,
     matched_quote_id: analysis.matched_quote_id
-  });
-  if (insertErr) throw insertErr;
+  }, { onConflict: 'line_user_id,entry_date' });
+  if (upsertErr) throw upsertErr;
 
   await supabase.from('users').update({
     streak_days: nextStreak,
@@ -509,19 +517,19 @@ async function saveConfirmedDiary(user) {
     updated_at: new Date().toISOString()
   }).eq('line_user_id', user.line_user_id);
 
-  return { analysis, nextStreak, isMilestone };
+  return { analysis, nextStreak, isMilestone, overwritten: alreadyCheckedInToday };
 }
 
-// 語音/一次性輸入快速路徑（維持相容：語音訊息仍然走一次打卡的快捷流程）
+// 語音/一次性輸入快速路徑（維持相容：語音訊息仍然走一次打卡的快捷流程；同樣 UPSERT 不會重複）
 async function processVoiceCheckin({ user, replyToken, audioBase64, audioMimeType }) {
   const supabase = getSupabase();
   const todayStr = getTaipeiToday();
   const analysis = await analyzeDiaryEntry({ text: '', audioBase64, audioMimeType });
-  const isFirstCheckinToday = user.last_checkin_date !== todayStr;
+  const alreadyCheckedInToday = user.last_checkin_date === todayStr;
   const nextStreak = calculateNextStreak(user.last_checkin_date, user.streak_days, todayStr);
-  const isMilestone = isFirstCheckinToday && [3, 7, 14, 30].includes(nextStreak);
+  const isMilestone = !alreadyCheckedInToday && [3, 7, 14, 30].includes(nextStreak);
 
-  const { error: insertErr } = await supabase.from('diaries').insert({
+  const { error: upsertErr } = await supabase.from('diaries').upsert({
     line_user_id: user.line_user_id,
     entry_date: todayStr,
     content: analysis.transcript || '語音感恩日記',
@@ -530,8 +538,8 @@ async function processVoiceCheckin({ user, replyToken, audioBase64, audioMimeTyp
     four_gives: analysis.four_gives,
     mood_score: 4,
     matched_quote_id: analysis.matched_quote_id
-  });
-  if (insertErr) throw insertErr;
+  }, { onConflict: 'line_user_id,entry_date' });
+  if (upsertErr) throw upsertErr;
 
   await supabase.from('users').update({
     streak_days: nextStreak,
