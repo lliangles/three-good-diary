@@ -2,7 +2,10 @@ import { analyzeDiaryEntry } from './_lib/gemini.js';
 import {
   buildDailyPromptMessage,
   buildDiaryReplyFlex,
+  buildDraftAckMessage,
+  buildDraftPreviewFlex,
   buildGroupProgressFlex,
+  buildMoodQuickReply,
   getGroupMemberProfile,
   getLiffUrl,
   getMessageAudioBase64,
@@ -13,6 +16,15 @@ import {
 } from './_lib/line.js';
 import { ensureUser, getSupabase } from './_lib/supabase.js';
 import { calculateNextStreak, getTaipeiDateOffset, getTaipeiToday } from './_lib/time.js';
+
+const FINISH_WORDS = new Set(['完成', '/完成', 'done', 'DONE', '整理', '結束']);
+const CANCEL_WORDS = new Set(['取消', '/取消', 'cancel', '不要了', '重來']);
+const CONFIRM_WORDS = new Set(['確認儲存', '確認', '/確認', '存入', '儲存']);
+const REWRITE_WORDS = new Set(['修改重寫', '重寫', '修改', '/重寫']);
+const START_DRAFT_WORDS = new Set([
+  '寫日記', '寫今日感恩', '我想寫今天的感恩日記', '今日提問', '打卡'
+]);
+const MOOD_VALUES = new Set(['1', '2', '3', '4', '5']);
 
 // 關閉自動 JSON 解析，保留原始位元組以供 LINE HMAC-SHA256 簽章驗證
 export const config = {
@@ -244,7 +256,7 @@ async function handleUserEvent(event) {
     await replyMessage(replyToken, [
       {
         type: 'text',
-        text: '🌸 歡迎來到「三好感恩共好日記」！\n\n這是一個專屬於你的私密善念空間——你可以隨時用文字、快捷按鈕或語音記錄生活裡的小確幸，AI 會為你暖心回應、自動歸類「做好事・說好話・存好心」，並配對契合心境的《佛光菜根譚》法語。\n\n💡 輸入「/demo」可一鍵載入 6 天體驗資料，立刻測試第 7 天里程碑解鎖！'
+        text: '歡迎來到「三好感恩共好日記」。\n\n這是專屬於你的私密善念空間。你可以隨時用文字（一句一句慢慢打都可以）或語音記錄生活裡的小確幸，等你打「完成」時我才會彙整。心情由你自己決定、確認後才存檔，存了就不會被改。\n\n想體驗完整流程可以輸入「/demo」一鍵載入 6 天模擬資料。'
       },
       buildDailyPromptMessage()
     ]);
@@ -254,128 +266,280 @@ async function handleUserEvent(event) {
   if (event.type !== 'message') return;
   const msgType = event.message?.type;
 
-  // 處理文字指令或文字日記
-  if (msgType === 'text') {
-    const text = (event.message.text || '').trim();
-    if (!text) return;
-
-    if (['/demo', '體驗模式', '評審體驗'].includes(text.toLowerCase()) || text === '體驗模式' || text === '評審體驗') {
-      await seedJudgeDemoData(userId, profile);
-      const promptMsg = buildDailyPromptMessage();
-      await replyMessage(replyToken, [
-        {
-          type: 'text',
-          text: '🧪 已為您載入過去 6 天的模擬三好打卡資料（目前連續 6 天）！\n\n現在只要點擊下方任一快捷按鈕或直接輸入一句今天的感恩，就能立刻體驗：\n1️⃣ 第 7 天打卡「含苞待放」里程碑法語卡解鎖\n2️⃣ 打開 LIFF 檢視完整三好月曆與屬性雷達圖'
-        },
-        promptMsg
-      ]);
+  if (msgType === 'audio') {
+    const user = await ensureUser(userId, profile);
+    const audioBase64 = await getMessageAudioBase64(event.message.id);
+    if (!audioBase64) {
+      await replyMessage(replyToken, { type: 'text', text: '剛剛語音檔讀取有點不順，請再試一次或改用文字。' });
       return;
     }
-
-    if (['我想寫今天的感恩日記', '寫今日感恩', '寫日記', '今日提問', '打卡'].includes(text)) {
-      await ensureUser(userId, profile);
-      await replyMessage(replyToken, buildDailyPromptMessage());
-      return;
-    }
-
-    if (['/我的邀請碼', '我的邀請碼', '邀請碼'].includes(text)) {
-      const user = await ensureUser(userId, profile);
-      await replyMessage(replyToken, {
-        type: 'text',
-        text: `🔑 你的專屬共好邀請碼：${user.invite_code}\n\n把這組 6 碼邀請碼傳給摯友，或直接開啟「共好夥伴」頁面一鍵分享邀請：\n${getLiffUrl('/friends')}`
-      });
-      return;
-    }
-
-    if (text === '/關閉提醒' || text === '關閉提醒') {
-      await ensureUser(userId, profile);
-      await getSupabase()
-        .from('users')
-        .update({ reminder_enabled: false, updated_at: new Date().toISOString() })
-        .eq('line_user_id', userId);
-      await replyMessage(replyToken, {
-        type: 'text',
-        text: '🌙 已關閉每日晚間定時提醒。你依然可以隨時點下方選單來寫日記，想重新開啟時輸入「開啟提醒」即可！'
-      });
-      return;
-    }
-
-    if (text === '/開啟提醒' || text === '開啟提醒') {
-      await ensureUser(userId, profile);
-      await getSupabase()
-        .from('users')
-        .update({ reminder_enabled: true, updated_at: new Date().toISOString() })
-        .eq('line_user_id', userId);
-      await replyMessage(replyToken, {
-        type: 'text',
-        text: '☀️ 已為你開啟每日晚間 20:00 的暖心感恩提問提醒！'
-      });
-      return;
-    }
-
-    await processDiaryCheckin({ userId, profile, replyToken, text });
+    await processVoiceCheckin({ user, replyToken, audioBase64, audioMimeType: 'audio/m4a' });
     return;
   }
 
-  // 處理語音日記（直接送 Gemini 2.5 Flash 原生多模態分析）
-  if (msgType === 'audio') {
-    const audioBase64 = await getMessageAudioBase64(event.message.id);
-    if (!audioBase64) {
+  if (msgType !== 'text') return;
+  const text = (event.message.text || '').trim();
+  if (!text) return;
+
+  const user = await ensureUser(userId, profile);
+  const state = user.draft_state || 'idle';
+
+  // === 全域指令（任何狀態皆可觸發，會重置草稿） ===
+
+  if (['/demo', '體驗模式', '評審體驗'].includes(text.toLowerCase())
+      || text === '體驗模式' || text === '評審體驗') {
+    await seedJudgeDemoData(userId, profile);
+    await resetDraft(userId);
+    await replyMessage(replyToken, [
+      {
+        type: 'text',
+        text: '已為您載入過去 6 天的模擬三好打卡資料（目前連續 6 天）。\n\n現在只要直接輸入一句今天的感恩、分段也可以，最後打「完成」就能立刻體驗：\n1. 第 7 天「含苞待放」里程碑法語卡解鎖\n2. 打開 LIFF 檢視完整三好月曆與屬性雷達圖'
+      },
+      buildDailyPromptMessage()
+    ]);
+    return;
+  }
+
+  if (['/我的邀請碼', '我的邀請碼', '邀請碼'].includes(text)) {
+    await replyMessage(replyToken, {
+      type: 'text',
+      text: `你的專屬共好邀請碼：${user.invite_code}\n\n把這組 6 碼邀請碼傳給摯友，或直接開啟「共好夥伴」頁面一鍵分享邀請：\n${getLiffUrl('/friends')}`
+    });
+    return;
+  }
+
+  if (text === '/關閉提醒' || text === '關閉提醒') {
+    await getSupabase().from('users')
+      .update({ reminder_enabled: false, updated_at: new Date().toISOString() })
+      .eq('line_user_id', userId);
+    await replyMessage(replyToken, { type: 'text', text: '已關閉每日晚間定時提醒。想重新開啟時輸入「開啟提醒」即可。' });
+    return;
+  }
+
+  if (text === '/開啟提醒' || text === '開啟提醒') {
+    await getSupabase().from('users')
+      .update({ reminder_enabled: true, updated_at: new Date().toISOString() })
+      .eq('line_user_id', userId);
+    await replyMessage(replyToken, { type: 'text', text: '已為你開啟每日晚間 20:00 的暖心感恩提問提醒。' });
+    return;
+  }
+
+  if (CANCEL_WORDS.has(text) && state !== 'idle') {
+    await resetDraft(userId);
+    await replyMessage(replyToken, { type: 'text', text: '好，今天這次的草稿已取消，隨時可以重新開始。' });
+    return;
+  }
+
+  // === 狀態機主邏輯 ===
+
+  switch (state) {
+    case 'drafting': {
+      if (FINISH_WORDS.has(text)) {
+        const segments = Array.isArray(user.draft_segments) ? user.draft_segments : [];
+        const result = await finishDraft(userId, segments);
+        if (result.empty) {
+          await replyMessage(replyToken, { type: 'text', text: '你還沒輸入任何內容喔，寫一句今天的小感恩再打「完成」。' });
+          return;
+        }
+        const previewText = `已經幫你整理好了，分類是「${result.analysis.good_type}」。\n\n在存檔之前，今天的心情你覺得幾分？`;
+        await replyMessage(replyToken, buildMoodQuickReply(previewText));
+        return;
+      }
+      // 一般內容：加入草稿片段
+      const segments = await appendSegment(user, text);
+      await replyMessage(replyToken, buildDraftAckMessage(segments.length));
+      return;
+    }
+
+    case 'awaiting_mood': {
+      if (!MOOD_VALUES.has(text)) {
+        await replyMessage(replyToken, buildMoodQuickReply('請選今天心情的分數（1–5）。'));
+        return;
+      }
+      const moodScore = Number.parseInt(text, 10);
+      await updateDraft(userId, { draft_mood: moodScore, draft_state: 'awaiting_confirm' });
+      const analysis = user.draft_analysis;
+      const segments = Array.isArray(user.draft_segments) ? user.draft_segments : [];
+      const merged = segments.join('\n').trim();
+      if (!analysis) {
+        // 容錯：若分析結果遺失就重新跑一次
+        const re = await finishDraft(userId, segments);
+        await replyMessage(replyToken, buildDraftPreviewFlex({ analysis: re.analysis, moodScore, mergedText: re.merged }));
+        return;
+      }
+      await replyMessage(replyToken, buildDraftPreviewFlex({ analysis, moodScore, mergedText: merged }));
+      return;
+    }
+
+    case 'awaiting_confirm': {
+      if (CONFIRM_WORDS.has(text)) {
+        const { analysis, nextStreak, isMilestone } = await saveConfirmedDiary(user);
+        await replyMessage(replyToken, buildDiaryReplyFlex({ analysis, streakDays: nextStreak, isMilestone }));
+        return;
+      }
+      if (REWRITE_WORDS.has(text)) {
+        await updateDraft(userId, {
+          draft_state: 'drafting',
+          draft_segments: [],
+          draft_mood: null,
+          draft_analysis: null
+        });
+        await replyMessage(replyToken, { type: 'text', text: '好，我把剛才那次清掉了。重新寫一句今天的感恩開始吧，寫完打「完成」。' });
+        return;
+      }
       await replyMessage(replyToken, {
         type: 'text',
-        text: '🎙️ 剛剛語音檔讀取稍微忙碌，請再試一次或改用文字傳給我喔！'
+        text: '請選「確認儲存」或「修改重寫」。',
+        quickReply: {
+          items: [
+            { type: 'action', action: { type: 'message', label: '✓ 確認儲存', text: '確認儲存' } },
+            { type: 'action', action: { type: 'message', label: '✎ 修改重寫', text: '修改重寫' } }
+          ]
+        }
       });
       return;
     }
-    await processDiaryCheckin({
-      userId,
-      profile,
-      replyToken,
-      audioBase64,
-      audioMimeType: 'audio/m4a'
-    });
+
+    case 'idle':
+    default: {
+      if (START_DRAFT_WORDS.has(text)) {
+        await enterDrafting(userId, '');
+        await replyMessage(replyToken, buildDailyPromptMessage());
+        return;
+      }
+      // 使用者直接傳一句感恩，自動進入草稿模式並記下第一段
+      await enterDrafting(userId, text);
+      await replyMessage(replyToken, {
+        type: 'text',
+        text: '記下了。還想補充嗎？打「完成」我就幫你整理成今日日記。',
+        quickReply: {
+          items: [
+            { type: 'action', action: { type: 'message', label: '完成', text: '完成' } },
+            { type: 'action', action: { type: 'message', label: '取消', text: '取消' } }
+          ]
+        }
+      });
+      return;
+    }
   }
 }
 
-async function processDiaryCheckin({ userId, profile, replyToken, text = '', audioBase64 = '', audioMimeType = 'audio/m4a' }) {
-  const supabase = getSupabase();
-  const user = await ensureUser(userId, profile);
-  const todayStr = getTaipeiToday();
+// === 草稿狀態機 helpers ===
 
-  const analysis = await analyzeDiaryEntry({ text, audioBase64, audioMimeType });
+async function resetDraft(userId) {
+  const supabase = getSupabase();
+  await supabase.from('users').update({
+    draft_state: 'idle',
+    draft_segments: [],
+    draft_mood: null,
+    draft_analysis: null,
+    draft_updated_at: new Date().toISOString(),
+    updated_at: new Date().toISOString()
+  }).eq('line_user_id', userId);
+}
+
+async function updateDraft(userId, patch) {
+  const supabase = getSupabase();
+  await supabase.from('users').update({
+    ...patch,
+    draft_updated_at: new Date().toISOString(),
+    updated_at: new Date().toISOString()
+  }).eq('line_user_id', userId);
+}
+
+async function enterDrafting(userId, firstText) {
+  await updateDraft(userId, {
+    draft_state: 'drafting',
+    draft_segments: firstText ? [firstText] : []
+  });
+}
+
+async function appendSegment(user, text) {
+  const segments = Array.isArray(user.draft_segments) ? [...user.draft_segments] : [];
+  segments.push(text);
+  await updateDraft(user.line_user_id, { draft_segments: segments });
+  return segments;
+}
+
+async function finishDraft(userId, segments) {
+  const merged = segments.join('\n').trim();
+  if (!merged) {
+    return { empty: true };
+  }
+  const analysis = await analyzeDiaryEntry({ text: merged });
+  await updateDraft(userId, {
+    draft_state: 'awaiting_mood',
+    draft_analysis: analysis
+  });
+  return { empty: false, analysis, merged };
+}
+
+async function saveConfirmedDiary(user) {
+  const supabase = getSupabase();
+  const todayStr = getTaipeiToday();
+  const segments = Array.isArray(user.draft_segments) ? user.draft_segments : [];
+  const merged = segments.join('\n').trim();
+  const analysis = user.draft_analysis || await analyzeDiaryEntry({ text: merged });
+  const moodScore = Math.min(5, Math.max(1, Number.parseInt(user.draft_mood, 10) || 3));
+
   const isFirstCheckinToday = user.last_checkin_date !== todayStr;
   const nextStreak = calculateNextStreak(user.last_checkin_date, user.streak_days, todayStr);
   const isMilestone = isFirstCheckinToday && [3, 7, 14, 30].includes(nextStreak);
 
   const { error: insertErr } = await supabase.from('diaries').insert({
-    line_user_id: userId,
+    line_user_id: user.line_user_id,
     entry_date: todayStr,
-    content: analysis.transcript || text || '語音感恩日記',
+    content: analysis.transcript || merged || '感恩日記',
     ai_reply: analysis.reply,
     good_type: analysis.good_type,
     four_gives: analysis.four_gives,
-    mood_score: analysis.mood_score,
+    mood_score: moodScore,
     matched_quote_id: analysis.matched_quote_id
   });
-
   if (insertErr) throw insertErr;
 
-  await supabase
-    .from('users')
-    .update({
-      streak_days: nextStreak,
-      last_checkin_date: todayStr,
-      updated_at: new Date().toISOString()
-    })
-    .eq('line_user_id', userId);
+  await supabase.from('users').update({
+    streak_days: nextStreak,
+    last_checkin_date: todayStr,
+    draft_state: 'idle',
+    draft_segments: [],
+    draft_mood: null,
+    draft_analysis: null,
+    draft_updated_at: new Date().toISOString(),
+    updated_at: new Date().toISOString()
+  }).eq('line_user_id', user.line_user_id);
 
-  const flexCard = buildDiaryReplyFlex({
-    analysis,
-    streakDays: nextStreak,
-    isMilestone
+  return { analysis, nextStreak, isMilestone };
+}
+
+// 語音/一次性輸入快速路徑（維持相容：語音訊息仍然走一次打卡的快捷流程）
+async function processVoiceCheckin({ user, replyToken, audioBase64, audioMimeType }) {
+  const supabase = getSupabase();
+  const todayStr = getTaipeiToday();
+  const analysis = await analyzeDiaryEntry({ text: '', audioBase64, audioMimeType });
+  const isFirstCheckinToday = user.last_checkin_date !== todayStr;
+  const nextStreak = calculateNextStreak(user.last_checkin_date, user.streak_days, todayStr);
+  const isMilestone = isFirstCheckinToday && [3, 7, 14, 30].includes(nextStreak);
+
+  const { error: insertErr } = await supabase.from('diaries').insert({
+    line_user_id: user.line_user_id,
+    entry_date: todayStr,
+    content: analysis.transcript || '語音感恩日記',
+    ai_reply: analysis.reply,
+    good_type: analysis.good_type,
+    four_gives: analysis.four_gives,
+    mood_score: 4,
+    matched_quote_id: analysis.matched_quote_id
   });
+  if (insertErr) throw insertErr;
 
-  await replyMessage(replyToken, flexCard);
+  await supabase.from('users').update({
+    streak_days: nextStreak,
+    last_checkin_date: todayStr,
+    updated_at: new Date().toISOString()
+  }).eq('line_user_id', user.line_user_id);
+
+  await replyMessage(replyToken, buildDiaryReplyFlex({ analysis, streakDays: nextStreak, isMilestone }));
 }
 
 export default async function handler(req, res) {

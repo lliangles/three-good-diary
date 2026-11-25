@@ -150,36 +150,177 @@ export function buildDailyPromptMessage() {
   const prompt = DAILY_PROMPTS[Math.floor(Math.random() * DAILY_PROMPTS.length)];
   return {
     type: 'text',
-    text: `🌱 今日三好感恩時光\n\n${prompt}\n\n直接輸入文字、用語音說說看，或點下方快捷按鈕 3 秒完成打卡！`,
+    text: `今日三好感恩時光\n\n${prompt}\n\n可以一句一句慢慢打，想到什麼就寫什麼。都寫完了就打「完成」，我會幫你整理成今天的日記，心情由你自己決定。\n\n（想取消就打「取消」）`,
     quickReply: {
       items: [
         {
           type: 'action',
           action: {
             type: 'message',
-            label: '🤝 被朋友或同學幫忙',
-            text: '今天被身邊的朋友溫柔幫忙，心裡覺得很感謝！'
+            label: '被朋友溫柔幫忙',
+            text: '今天被身邊的朋友溫柔幫忙，心裡覺得很感謝。'
           }
         },
         {
           type: 'action',
           action: {
             type: 'message',
-            label: '🍱 吃到療癒的食物',
-            text: '今天吃到了很喜歡的美食，感謝準備食物的人，覺得好幸福！'
+            label: '完成並整理日記',
+            text: '完成'
           }
         },
         {
           type: 'action',
           action: {
             type: 'message',
-            label: '✨ 順利克服一件難事',
-            text: '今天雖然有點累，但還是努力完成了一件重要任務，謝謝沒有放棄的自己！'
+            label: '取消',
+            text: '取消'
           }
         }
       ]
     }
   };
+}
+
+// 使用者每新增一段，bot 的輕量回覆（提醒他可以繼續補充或打「完成」）
+export function buildDraftAckMessage(segmentCount) {
+  const hints = [
+    '記下來了。還想補充什麼嗎？或者打「完成」讓我幫你整理。',
+    '收到。還有想再加的嗎？沒有的話就打「完成」。',
+    '好，繼續說。全部寫完就打「完成」我幫你整理。'
+  ];
+  const hint = hints[segmentCount % hints.length];
+  return {
+    type: 'text',
+    text: hint,
+    quickReply: {
+      items: [
+        { type: 'action', action: { type: 'message', label: '完成', text: '完成' } },
+        { type: 'action', action: { type: 'message', label: '取消', text: '取消' } }
+      ]
+    }
+  };
+}
+
+// 問心情分數 1-5，Quick Reply
+export function buildMoodQuickReply(previewText) {
+  return {
+    type: 'text',
+    text: previewText,
+    quickReply: {
+      items: [
+        { type: 'action', action: { type: 'message', label: '1 低落', text: '1' } },
+        { type: 'action', action: { type: 'message', label: '2 疲憊', text: '2' } },
+        { type: 'action', action: { type: 'message', label: '3 平靜', text: '3' } },
+        { type: 'action', action: { type: 'message', label: '4 開心', text: '4' } },
+        { type: 'action', action: { type: 'message', label: '5 溫暖', text: '5' } }
+      ]
+    }
+  };
+}
+
+// 顯示預覽卡 + 確認/修改 Quick Reply
+export function buildDraftPreviewFlex({ analysis, moodScore, mergedText }) {
+  const meta = GOOD_TYPE_META[analysis.good_type] || GOOD_TYPE_META['存好心'];
+  return [
+    {
+      type: 'flex',
+      altText: `請確認今天的三好日記預覽｜${analysis.good_type} × ${analysis.four_gives}`,
+      contents: {
+        type: 'bubble',
+        size: 'mega',
+        header: {
+          type: 'box',
+          layout: 'vertical',
+          backgroundColor: '#BC8F5A',
+          paddingAll: '16px',
+          contents: [
+            { type: 'text', text: '請確認今天的日記', color: '#FFFFFF', weight: 'bold', size: 'md' },
+            {
+              type: 'text',
+              text: `${analysis.good_type}　${analysis.four_gives}　心情 ${moodScore}/5`,
+              color: '#FFF8E1',
+              size: 'xs',
+              margin: 'xs'
+            }
+          ]
+        },
+        body: {
+          type: 'box',
+          layout: 'vertical',
+          paddingAll: '16px',
+          spacing: 'md',
+          contents: [
+            {
+              type: 'box',
+              layout: 'vertical',
+              backgroundColor: '#FAF5EC',
+              cornerRadius: '10px',
+              paddingAll: '12px',
+              borderColor: '#E8D4B0',
+              borderWidth: '1px',
+              contents: [
+                { type: 'text', text: '你寫的原文', size: 'xxs', color: '#7A5533', weight: 'bold' },
+                { type: 'text', text: mergedText, size: 'sm', color: '#4A3A2E', wrap: true, margin: 'xs' }
+              ]
+            },
+            {
+              type: 'box',
+              layout: 'vertical',
+              backgroundColor: '#EDF2E7',
+              cornerRadius: '10px',
+              paddingAll: '12px',
+              borderColor: '#C3CFBB',
+              borderWidth: '1px',
+              contents: [
+                { type: 'text', text: 'AI 暖心回應', size: 'xxs', color: '#3F5137', weight: 'bold' },
+                { type: 'text', text: analysis.reply, size: 'sm', color: '#3F352C', wrap: true, margin: 'xs' }
+              ]
+            },
+            {
+              type: 'box',
+              layout: 'vertical',
+              backgroundColor: '#FFF8E1',
+              cornerRadius: '10px',
+              paddingAll: '12px',
+              borderColor: '#D4B896',
+              borderWidth: '1px',
+              contents: [
+                { type: 'text', text: '配對法語', size: 'xxs', color: '#7A5533', weight: 'bold' },
+                { type: 'text', text: `「${analysis.matched_quote.text}」`, size: 'sm', color: '#4A3A2E', weight: 'bold', wrap: true, margin: 'xs' },
+                { type: 'text', text: `── 摘自 ${analysis.matched_quote.source}`, size: 'xxs', color: '#7A5533', align: 'end', margin: 'xs' }
+              ]
+            }
+          ]
+        },
+        footer: {
+          type: 'box',
+          layout: 'vertical',
+          paddingAll: '0px',
+          contents: [
+            {
+              type: 'text',
+              text: '確認後此篇日記將鎖定無法再修改',
+              size: 'xxs',
+              color: '#7A6B5A',
+              align: 'center',
+              paddingAll: '8px'
+            }
+          ]
+        }
+      }
+    },
+    {
+      type: 'text',
+      text: '要儲存嗎？',
+      quickReply: {
+        items: [
+          { type: 'action', action: { type: 'message', label: '✓ 確認儲存', text: '確認儲存' } },
+          { type: 'action', action: { type: 'message', label: '✎ 修改重寫', text: '修改重寫' } }
+        ]
+      }
+    }
+  ];
 }
 
 export function buildDiaryReplyFlex({ analysis, streakDays, isMilestone }) {

@@ -24,10 +24,6 @@ const RESPONSE_SCHEMA = {
       enum: VALID_FOUR_GIVES,
       description: '從「給人信心、給人歡喜、給人希望、給人方便」擇一最呼應的四給精神。'
     },
-    mood_score: {
-      type: 'INTEGER',
-      description: '1 到 5 的情緒分數（1=低落疲憊，3=平靜普通，5=非常溫暖開心）。'
-    },
     matched_quote_id: {
       type: 'STRING',
       description: '從提供的《佛光菜根譚》語料目錄中，挑選語意與心境最契合的一筆 ID（例如 Q18）。'
@@ -42,7 +38,6 @@ const RESPONSE_SCHEMA = {
     'reply',
     'good_type',
     'four_gives',
-    'mood_score',
     'matched_quote_id',
     'quote_reflection'
   ]
@@ -65,7 +60,6 @@ ${getQuotesCatalogForPrompt()}`;
 function normalizeResult(raw, fallbackText) {
   const goodType = VALID_GOOD_TYPES.includes(raw?.good_type) ? raw.good_type : '存好心';
   const fourGives = VALID_FOUR_GIVES.includes(raw?.four_gives) ? raw.four_gives : '給人歡喜';
-  const moodScore = Math.min(5, Math.max(1, Number.parseInt(raw?.mood_score, 10) || 4));
   const matchedQuote = raw?.matched_quote_id ? getQuoteById(raw.matched_quote_id) : pickFallbackQuote(goodType);
 
   return {
@@ -73,7 +67,6 @@ function normalizeResult(raw, fallbackText) {
     reply: (raw?.reply || '謝謝你願意在忙碌的一天裡停下來記下這份感受，你的每一個善念都在悄悄為生活累積光亮。').trim(),
     good_type: goodType,
     four_gives: fourGives,
-    mood_score: moodScore,
     matched_quote_id: matchedQuote.id,
     matched_quote: matchedQuote,
     quote_reflection: (raw?.quote_reflection || '願這句溫暖的法語陪伴你帶著平靜與喜悅走向明天。').trim()
@@ -94,7 +87,6 @@ function buildHeuristicFallback(text) {
     reply: `謝謝你記下今天的點滴！無論事情大小，願意回望並珍藏這份心意，就是最溫暖的「${goodType}」實踐。今天辛苦了，給自己一個溫柔的肯定吧！`,
     good_type: goodType,
     four_gives: quote.four_gives,
-    mood_score: 4,
     matched_quote_id: quote.id,
     matched_quote: quote,
     quote_reflection: '把日常的微小感動收進心裡，善念會在不知不覺中開花結果。'
