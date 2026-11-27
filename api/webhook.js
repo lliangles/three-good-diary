@@ -248,14 +248,14 @@ async function seedJudgeDemoData(lineUserId, profile) {
 
 async function handleGroupEvent(event) {
   const { replyToken, source } = event;
-  const groupId = source.groupId;
+  const groupId = source.groupId || source.roomId;
   const userId = source.userId;
   const todayStr = getTaipeiToday();
 
   if (event.type === 'join') {
     await replyMessage(replyToken, {
       type: 'text',
-      text: `🌱 大家好！我是「三好感恩共好日記」小幫手！\n\n為了保護隱私，大家只要在【私訊】跟我寫日記，群組裡只會顯示「三好徽章」與「達成率」，絕不公開私密原文。\n\n👉 步驟 1：先加我為好友\n${getOaAddFriendUrl()}\n👉 步驟 2：在群組輸入「加入共好」完成登記\n👉 步驟 3：隨時輸入「今日進度」查看本群組善念進度卡！`
+      text: `🌱 大家好！我是「三好感恩共好日記」小幫手！\n\n為了保護隱私，大家只要在【私訊】跟我寫日記，群組裡只會顯示「三好徽章」與「達成率」，絕不公開私密原文。\n\n👉 步驟 1：先加我為好友\n${getOaAddFriendUrl()}\n👉 步驟 2：在群組輸入「加入共好」完成登記\n👉 步驟 3：隨時輸入「今日進度」查看本群組善念進度卡！（評審或單人測試也可輸入「/群組體驗」一鍵載入虛擬群組夥伴）`
     });
     return;
   }
@@ -263,9 +263,85 @@ async function handleGroupEvent(event) {
   if (event.type !== 'message' || event.message?.type !== 'text') return;
   const text = (event.message.text || '').trim();
 
+  if (['/群組體驗', '群組體驗', '/group-demo'].includes(text.toLowerCase()) || text === '群組體驗' || text === '/群組體驗') {
+    const supabase = getSupabase();
+    const yesterdayStr = getTaipeiDateOffset(-1);
+    const demoFriendLitId = 'U_DEMO_PARTNER_LIT';
+    const demoFriendWaitId = 'U_DEMO_PARTNER_WAIT';
+
+    await supabase.from('users').upsert(
+      [
+        {
+          line_user_id: demoFriendLitId,
+          display_name: '晨光夥伴（體驗）',
+          picture_url: '',
+          invite_code: 'DEMO77',
+          streak_days: 5,
+          last_checkin_date: todayStr,
+          reminder_enabled: false
+        },
+        {
+          line_user_id: demoFriendWaitId,
+          display_name: '暖陽夥伴（體驗）',
+          picture_url: '',
+          invite_code: 'DEMO88',
+          streak_days: 3,
+          last_checkin_date: yesterdayStr,
+          reminder_enabled: false
+        }
+      ],
+      { onConflict: 'line_user_id' }
+    );
+
+    await supabase.from('diaries').upsert(
+      {
+        line_user_id: demoFriendLitId,
+        entry_date: todayStr,
+        content: '今天在圖書館把座位讓給看起來很疲憊的同學。',
+        ai_reply: '小小的體貼就能為他人卸下疲憊，謝謝你的溫柔善舉。',
+        good_type: '做好事',
+        four_gives: '給人方便',
+        mood_score: 5,
+        matched_quote_id: 'Q08'
+      },
+      { onConflict: 'line_user_id,entry_date' }
+    );
+
+    const groupRows = [
+      { group_id: groupId, line_user_id: demoFriendLitId },
+      { group_id: groupId, line_user_id: demoFriendWaitId }
+    ];
+    if (userId) {
+      const memberProfile =
+        (source.groupId ? await getGroupMemberProfile(source.groupId, userId) : null) ||
+        (await getUserProfile(userId));
+      await ensureUser(userId, {
+        displayName: memberProfile?.displayName || '共好旅人',
+        pictureUrl: memberProfile?.pictureUrl || ''
+      });
+      groupRows.push({ group_id: groupId, line_user_id: userId });
+    }
+
+    await supabase
+      .from('group_members')
+      .upsert(groupRows, { onConflict: 'group_id,line_user_id' });
+
+    const progress = await queryGroupProgress(groupId, todayStr);
+    await replyMessage(replyToken, [
+      {
+        type: 'text',
+        text: '✨ 已為本群組載入「晨光夥伴（已點亮做好事）」與「暖陽夥伴（集氣中）」並將您一併加入共好圈！'
+      },
+      buildGroupProgressFlex(progress)
+    ]);
+    return;
+  }
+
   if (text === '加入共好' || text === '/加入共好') {
     if (!userId) return;
-    const memberProfile = await getGroupMemberProfile(groupId, userId);
+    const memberProfile =
+      (source.groupId ? await getGroupMemberProfile(source.groupId, userId) : null) ||
+      (await getUserProfile(userId));
     if (!memberProfile) {
       await replyMessage(replyToken, {
         type: 'text',
@@ -694,7 +770,7 @@ export default async function handler(req, res) {
     const events = body.events || [];
 
     for (const event of events) {
-      if (event.source?.type === 'group') {
+      if (event.source?.type === 'group' || event.source?.type === 'room') {
         await handleGroupEvent(event);
       } else if (event.source?.type === 'user') {
         await handleUserEvent(event);
