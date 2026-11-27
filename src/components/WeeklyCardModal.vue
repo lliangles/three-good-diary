@@ -56,10 +56,15 @@
         </div>
       </div>
 
+      <div v-if="renderedDataUrl" class="preview-img-box">
+        <p class="long-press-tip">📱 若未自動跳出選單，請<strong>直接長按下方圖片</strong>儲存至手機相簿：</p>
+        <img :src="renderedDataUrl" alt="每週善念摘要圖卡" class="rendered-img" />
+      </div>
+
       <div class="actions">
         <button type="button" class="btn btn-primary" :disabled="exporting" @click="downloadPng">
           <PhDownloadSimple :size="18" weight="bold" />
-          <span>{{ exporting ? '正在產生圖卡…' : '下載高畫質 PNG 圖卡' }}</span>
+          <span>{{ exporting ? '正在產生圖卡…' : renderedDataUrl ? '重新儲存／分享圖卡' : '儲存／分享高畫質 PNG 圖卡' }}</span>
         </button>
       </div>
     </div>
@@ -83,6 +88,7 @@ const emit = defineEmits(['close', 'notify']);
 
 const cardRef = ref(null);
 const exporting = ref(false);
+const renderedDataUrl = ref('');
 
 const weekGoodCounts = computed(() => {
   const counts = { 做好事: 0, 說好話: 0, 存好心: 0 };
@@ -110,11 +116,44 @@ async function downloadPng() {
       backgroundColor: null,
       useCORS: true
     });
-    const link = document.createElement('a');
-    link.download = `三好善念週回顧_${props.weeklySummary.endDate}.png`;
-    link.href = canvas.toDataURL('image/png');
-    link.click();
-    emit('notify', '已下載每週善念摘要圖卡');
+    const dataUrl = canvas.toDataURL('image/png');
+    renderedDataUrl.value = dataUrl;
+    const fileName = `三好善念週回顧_${props.weeklySummary.endDate}.png`;
+
+    // 1. 手機端（iOS / Android LIFF WebView）優先呼叫原生 Web Share API (支援直接「儲存影像」至手機相簿)
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    if (blob && typeof File !== 'undefined' && navigator.canShare) {
+      const file = new File([blob], fileName, { type: 'image/png' });
+      if (navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: '三好感恩共好日記・每週善念摘要'
+          });
+          emit('notify', '已開啟手機儲存／分享選單（點「儲存影像」即可存入相簿）');
+          return;
+        } catch (shareErr) {
+          if (shareErr?.name === 'AbortError') {
+            emit('notify', '已產生圖卡，也可直接長按下方圖片儲存至相簿');
+            return;
+          }
+        }
+      }
+    }
+
+    // 2. 電腦瀏覽器或未支援 File Share 的環境：觸發 <a download> 同時顯示可長按儲存的真實 <img>
+    const isMobileLine = /Line\//i.test(navigator.userAgent || '') || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
+    if (!isMobileLine) {
+      const link = document.createElement('a');
+      link.download = fileName;
+      link.href = dataUrl;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      emit('notify', '已下載每週善念摘要圖卡');
+    } else {
+      emit('notify', '圖卡已產生！請長按下方圖片選擇「儲存圖片」存入手機相簿');
+    }
   } catch (err) {
     console.error('html2canvas error:', err);
     emit('notify', '圖卡產生失敗，可直接截圖保存');
@@ -294,5 +333,30 @@ async function downloadPng() {
 
 .actions .btn {
   width: 100%;
+}
+
+.preview-img-box {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 16px;
+  background: rgba(250, 245, 236, 0.9);
+  border: 1px dashed rgba(188, 143, 90, 0.45);
+  text-align: center;
+}
+
+.long-press-tip {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: #7A5533;
+}
+
+.rendered-img {
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  display: block;
+  box-shadow: 0 6px 16px -6px rgba(155, 107, 63, 0.25);
+  -webkit-touch-callout: default;
+  user-select: auto;
 }
 </style>
