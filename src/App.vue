@@ -30,11 +30,12 @@
 
 <script setup>
 import { onMounted, ref } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { PhCalendar, PhFlask, PhUsersThree } from '@phosphor-icons/vue';
 import { useLiff } from './composables/useLiff.js';
 
 const route = useRoute();
+const router = useRouter();
 const { state: liffState, init } = useLiff();
 const toastMessage = ref('');
 let toastTimer = null;
@@ -47,8 +48,18 @@ function showToast(msg) {
   }, 2800);
 }
 
-onMounted(() => {
-  init();
+onMounted(async () => {
+  // 若網址帶有 ?invite=XXXXXX（或經過 liff.state 傳入），自動導向 /friends 進行一鍵綁定
+  const params = new URLSearchParams(window.location.search);
+  const directInvite = (params.get('invite') || '').trim().toUpperCase();
+  if (/^[A-Z0-9]{6}$/.test(directInvite)) {
+    sessionStorage.setItem('pending_invite_code', directInvite);
+  }
+  await init();
+  const pendingCode = sessionStorage.getItem('pending_invite_code');
+  if (pendingCode && route.path !== '/friends') {
+    router.replace({ path: '/friends', query: { invite: pendingCode } });
+  }
 });
 </script>
 

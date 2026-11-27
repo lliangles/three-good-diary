@@ -567,34 +567,49 @@ async function saveConfirmedDiary(user) {
   return { analysis, nextStreak, isMilestone, overwritten: alreadyCheckedInToday };
 }
 
-// 語音/一次性輸入快速路徑（維持相容：語音訊息仍然走一次打卡的快捷流程；同樣 UPSERT 不會重複）
+// 語音輸入：轉錄並完成 AI 分析後，放入草稿狀態機讓使用者自選心情（或補選三好）並預覽確認後才存檔
 async function processVoiceCheckin({ user, replyToken, audioBase64, audioMimeType }) {
-  const supabase = getSupabase();
-  const todayStr = getTaipeiToday();
   const analysis = await analyzeDiaryEntry({ text: '', audioBase64, audioMimeType });
-  const alreadyCheckedInToday = user.last_checkin_date === todayStr;
-  const nextStreak = calculateNextStreak(user.last_checkin_date, user.streak_days, todayStr);
-  const isMilestone = !alreadyCheckedInToday && [3, 7, 14, 30].includes(nextStreak);
+  const transcript = (analysis.transcript || '').trim();
 
-  const { error: upsertErr } = await supabase.from('diaries').upsert({
-    line_user_id: user.line_user_id,
-    entry_date: todayStr,
-    content: analysis.transcript || '語音感恩日記',
-    ai_reply: analysis.reply,
-    good_type: analysis.good_type,
-    four_gives: analysis.four_gives,
-    mood_score: 4,
-    matched_quote_id: analysis.matched_quote_id
-  }, { onConflict: 'line_user_id,entry_date' });
-  if (upsertErr) throw upsertErr;
+  if (meaningfulLength(transcript) < 6) {
+    await replyMessage(replyToken, {
+      type: 'text',
+      text: `剛剛聽到的內容比較短（「${transcript || '未辨識到清楚語句'}」），再錄一段或打字補充看看吧！`
+    });
+    return;
+  }
 
-  await supabase.from('users').update({
-    streak_days: nextStreak,
-    last_checkin_date: todayStr,
-    updated_at: new Date().toISOString()
-  }).eq('line_user_id', user.line_user_id);
+  // 若使用者原本就有正在打的草稿片段，將語音轉錄文字一併接在後面
+  const existingSegments =
+    user.draft_state === 'drafting' && Array.isArray(user.draft_segments)
+      ? user.draft_segments
+      : [];
+  const nextSegments = [...existingSegments, transcript];
 
-  await replyMessage(replyToken, buildDiaryReplyFlex({ analysis, streakDays: nextStreak, isMilestone }));
+  // 若先前已有文字草稿片段，針對合併後的完整內容重新分析一次
+  const finalAnalysis =
+    existingSegments.length > 0
+      ? await analyzeDiaryEntry({ text: nextSegments.join('\n').trim() })
+      : analysis;
+
+  await updateDraft(user.line_user_id, {
+    draft_state: 'awaiting_mood',
+    draft_segments: nextSegments,
+    draft_mood: null,
+    draft_analysis: finalAnalysis
+  });
+
+  if (finalAnalysis.needs_manual_tag) {
+    await replyMessage(replyToken, [
+      { type: 'text', text: `🎙️ 已將你的語音轉成文字：\n「${transcript}」` },
+      buildGoodTypePickerMessage()
+    ]);
+    return;
+  }
+
+  const previewText = `🎙️ 已將你的語音轉成文字：\n「${transcript}」\n\n分類是「${finalAnalysis.good_type}」。在存檔之前，今天的心情你覺得幾分？`;
+  await replyMessage(replyToken, buildMoodQuickReply(previewText));
 }
 
 export default async function handler(req, res) {

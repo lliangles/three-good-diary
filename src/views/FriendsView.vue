@@ -210,14 +210,14 @@ async function copyCode() {
   }
 }
 
-async function handleShare() {
+  async function handleShare() {
   if (!inviteCode.value) return;
   try {
     const result = await shareInvite(inviteCode.value);
     if (result.method === 'line') {
-      emit('notify', '已開啟 LINE 好友分享選單');
-    } else {
-      emit('notify', '已複製邀請訊息，可直接貼給 LINE 好友');
+      emit('notify', '已傳送共好邀請卡給 LINE 好友');
+    } else if (result.method === 'clipboard') {
+      emit('notify', '已複製邀請連結，可直接貼給 LINE 好友');
     }
   } catch {
     emit('notify', '已取消分享');
@@ -275,8 +275,25 @@ async function executeUnbind() {
   }
 }
 
-onMounted(() => {
-  loadFriends();
+onMounted(async () => {
+  await loadFriends();
+  // 檢查是否從好友的一鍵邀請連結點進來（?invite=XXXXXX 或 sessionStorage 暫存）
+  const params = new URLSearchParams(window.location.search);
+  const urlInvite = (params.get('invite') || sessionStorage.getItem('pending_invite_code') || '')
+    .trim()
+    .toUpperCase();
+  sessionStorage.removeItem('pending_invite_code');
+
+  if (/^[A-Z0-9]{6}$/.test(urlInvite)) {
+    // 清除網址列上的 invite 參數避免重新整理重複觸發
+    const cleanUrl = window.location.pathname;
+    window.history.replaceState({}, '', cleanUrl);
+
+    if (urlInvite !== inviteCode.value) {
+      inputCode.value = urlInvite;
+      await handleBind();
+    }
+  }
 });
 </script>
 

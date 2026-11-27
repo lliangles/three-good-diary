@@ -69,13 +69,111 @@ export function useLiff() {
     const oaId = import.meta.env.VITE_LINE_OA_ID || '';
     const normalizedOa = oaId && !oaId.startsWith('@') ? `@${oaId}` : oaId;
     const liffUrl = import.meta.env.VITE_LIFF_ID
-      ? `https://liff.line.me/${import.meta.env.VITE_LIFF_ID}/friends`
-      : window.location.href;
-    const text = `🌱 我正在使用「三好感恩共好日記」每天記錄生活小確幸！\n\n一起成為我的共好夥伴吧（彼此只看三好徽章燈號、不公開私密日記）💛\n🔑 我的 6 碼邀請碼：${inviteCode}\n👉 點這裡開啟並輸入邀請碼：${liffUrl}${normalizedOa ? `\n官方帳號：${normalizedOa}` : ''}`;
+      ? `https://liff.line.me/${import.meta.env.VITE_LIFF_ID}/friends?invite=${encodeURIComponent(inviteCode)}`
+      : `${window.location.origin}/friends?invite=${encodeURIComponent(inviteCode)}`;
+    const senderName = state.profile?.displayName || '共好夥伴';
+    const text = `🌱 我正在使用「三好感恩共好日記」每天記錄生活小確幸！\n\n一起成為我的共好夥伴吧（彼此只看三好徽章燈號、不公開私密日記）💛\n🔑 我的 6 碼邀請碼：${inviteCode}\n👉 點此連結一鍵自動綁定：${liffUrl}${normalizedOa ? `\n官方帳號：${normalizedOa}` : ''}`;
 
     if (!state.demoMode && liff.isApiAvailable('shareTargetPicker')) {
-      await liff.shareTargetPicker([{ type: 'text', text }]);
-      return { method: 'line' };
+      const flexInvite = {
+        type: 'flex',
+        altText: `🌱 ${senderName} 邀請你成為「三好感恩共好日記」共好夥伴（邀請碼：${inviteCode}）`,
+        contents: {
+          type: 'bubble',
+          size: 'kilo',
+          header: {
+            type: 'box',
+            layout: 'vertical',
+            backgroundColor: '#BC8F5A',
+            paddingAll: '14px',
+            contents: [
+              {
+                type: 'text',
+                text: '🌱 三好感恩共好日記・共好邀請',
+                color: '#FFFFFF',
+                weight: 'bold',
+                size: 'sm'
+              },
+              {
+                type: 'text',
+                text: '私訊安心寫日記・夥伴間僅看三好徽章燈號',
+                color: '#F3E9D7',
+                size: 'xxs',
+                margin: 'xs'
+              }
+            ]
+          },
+          body: {
+            type: 'box',
+            layout: 'vertical',
+            backgroundColor: '#FAF5EC',
+            paddingAll: '16px',
+            spacing: 'sm',
+            contents: [
+              {
+                type: 'text',
+                text: `【${senderName}】邀請你一起每天記錄一件生活小確幸，互相給人歡喜！`,
+                size: 'sm',
+                color: '#3F352C',
+                wrap: true
+              },
+              {
+                type: 'box',
+                layout: 'vertical',
+                backgroundColor: '#FFFFFF',
+                cornerRadius: '10px',
+                paddingAll: '10px',
+                borderColor: '#E8D4B0',
+                borderWidth: '1px',
+                margin: 'sm',
+                contents: [
+                  {
+                    type: 'text',
+                    text: '專屬共好邀請碼',
+                    size: 'xxs',
+                    color: '#7A5533',
+                    align: 'center'
+                  },
+                  {
+                    type: 'text',
+                    text: inviteCode,
+                    size: 'lg',
+                    weight: 'bold',
+                    color: '#9B6B3F',
+                    align: 'center',
+                    margin: 'xs'
+                  }
+                ]
+              }
+            ]
+          },
+          footer: {
+            type: 'box',
+            layout: 'vertical',
+            paddingAll: '12px',
+            backgroundColor: '#FAF5EC',
+            contents: [
+              {
+                type: 'button',
+                style: 'primary',
+                color: '#7A9471',
+                height: 'sm',
+                action: {
+                  type: 'uri',
+                  label: '🤝 點此一鍵綁定為共好夥伴',
+                  uri: liffUrl
+                }
+              }
+            ]
+          }
+        }
+      };
+
+      const res = await liff.shareTargetPicker([flexInvite]);
+      if (res) {
+        return { method: 'line' };
+      }
+      return { method: 'cancelled' };
     }
 
     if (navigator.clipboard) {
