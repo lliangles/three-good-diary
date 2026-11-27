@@ -255,13 +255,35 @@ async function handleGroupEvent(event) {
   if (event.type === 'join') {
     await replyMessage(replyToken, {
       type: 'text',
-      text: `🌱 大家好！我是「三好感恩共好日記」小幫手！\n\n為了保護隱私，大家只要在【私訊】跟我寫日記，群組裡只會顯示「三好徽章」與「達成率」，絕不公開私密原文。\n\n👉 步驟 1：先加我為好友\n${getOaAddFriendUrl()}\n👉 步驟 2：在群組輸入「加入共好」完成登記\n👉 步驟 3：隨時輸入「今日進度」查看本群組善念進度卡！（評審或單人測試也可輸入「/群組體驗」一鍵載入虛擬群組夥伴）`
+      text: `🌱 大家好！我是「三好感恩共好日記」小幫手！\n\n為了保護隱私，大家只要在【私訊】跟我寫日記，群組裡只會顯示「三好徽章」與「達成率」，絕不公開私密原文。\n\n👉 步驟 1：先加我為好友\n${getOaAddFriendUrl()}\n👉 步驟 2：在群組輸入或點擊下方「加入共好」完成登記\n👉 步驟 3：隨時輸入「今日進度」查看本群組善念進度卡！（評審或單人測試也可點「/群組體驗」一鍵載入虛擬群組夥伴）`,
+      quickReply: {
+        items: [
+          { type: 'action', action: { type: 'message', label: '🤝 加入共好', text: '加入共好' } },
+          { type: 'action', action: { type: 'message', label: '📊 今日進度', text: '今日進度' } },
+          { type: 'action', action: { type: 'message', label: '✨ 群組體驗', text: '/群組體驗' } }
+        ]
+      }
     });
     return;
   }
 
   if (event.type !== 'message' || event.message?.type !== 'text') return;
   const text = (event.message.text || '').trim();
+
+  if (['三好', '指令', '幫助', '功能', '/help', 'help'].includes(text.toLowerCase())) {
+    await replyMessage(replyToken, {
+      type: 'text',
+      text: `🌱 三好共好群組・快捷指令小幫手\n\n・輸入「加入共好」：將自己登記進本群組共好圈（需先加官方帳號好友）\n・輸入「今日進度」：即時查看本群組今日三好徽章與達成率進度卡\n・輸入「/群組體驗」：單人測試或評審驗收時，一鍵載入 2 位虛擬群組夥伴\n\n👇 也可以直接點擊下方快捷按鈕：`,
+      quickReply: {
+        items: [
+          { type: 'action', action: { type: 'message', label: '🤝 加入共好', text: '加入共好' } },
+          { type: 'action', action: { type: 'message', label: '📊 今日進度', text: '今日進度' } },
+          { type: 'action', action: { type: 'message', label: '✨ 群組體驗', text: '/群組體驗' } }
+        ]
+      }
+    });
+    return;
+  }
 
   if (['/群組體驗', '群組體驗', '/group-demo'].includes(text.toLowerCase()) || text === '群組體驗' || text === '/群組體驗') {
     const supabase = getSupabase();
@@ -421,7 +443,22 @@ async function handleUserEvent(event) {
   const text = (event.message.text || '').trim();
   if (!text) return;
 
-  const user = await ensureUser(userId, profile);
+  let user = await ensureUser(userId, profile);
+  // 隔夜殘留草稿自動清理：若草稿不是今天（台北時區）更新的，自動重置為 idle，避免隔天打字接在昨天的舊草稿後面
+  if (user.draft_state && user.draft_state !== 'idle' && user.draft_updated_at) {
+    const draftDateStr = getTaipeiToday(new Date(user.draft_updated_at));
+    const todayStr = getTaipeiToday();
+    if (draftDateStr !== todayStr) {
+      await resetDraft(userId);
+      user = {
+        ...user,
+        draft_state: 'idle',
+        draft_segments: [],
+        draft_mood: null,
+        draft_analysis: null
+      };
+    }
+  }
   const state = user.draft_state || 'idle';
 
   // === 全域指令（任何狀態皆可觸發，會重置草稿） ===

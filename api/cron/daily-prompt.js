@@ -21,15 +21,34 @@ export default async function handler(req, res) {
     const supabase = getSupabase();
     const todayStr = getTaipeiToday();
 
-    // 僅針對開啟提醒、且今日尚未打卡的使用者推播，避免浪費 Push 配額
-    const { data: users, error } = await supabase
+    // 順手清理隔夜未完成的殘留草稿（draft_state !== 'idle' 且最後更新日不是今天）
+    const { data: allUsers, error } = await supabase
       .from('users')
-      .select('line_user_id, last_checkin_date')
-      .eq('reminder_enabled', true);
+      .select('line_user_id, last_checkin_date, reminder_enabled, draft_state, draft_updated_at');
 
     if (error) throw error;
 
-    const targets = (users || []).filter((u) => u.last_checkin_date !== todayStr);
+    const staleDraftUserIds = (allUsers || [])
+      .filter((u) => u.draft_state && u.draft_state !== 'idle' && (!u.draft_updated_at || getTaipeiToday(new Date(u.draft_updated_at)) !== todayStr))
+      .map((u) => u.line_user_id);
+
+    if (staleDraftUserIds.length > 0) {
+      await supabase
+        .from('users')
+        .update({
+          draft_state: 'idle',
+          draft_segments: [],
+          draft_mood: null,
+          draft_analysis: null,
+          updated_at: new Date().toISOString()
+        })
+        .in('line_user_id', staleDraftUserIds);
+    }
+
+    // 僅針對開啟提醒、且今日尚未打卡的使用者推播（排除虛擬 DEMO 帳號），避免浪費 Push 配額
+    const targets = (allUsers || []).filter(
+      (u) => u.reminder_enabled && u.last_checkin_date !== todayStr && !String(u.line_user_id).startsWith('U_DEMO_')
+    );
     const promptMsg = buildDailyPromptMessage();
     let sent = 0;
 

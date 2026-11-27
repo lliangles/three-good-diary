@@ -22,9 +22,10 @@ export default async function handler(req, res) {
       return;
     }
 
-    if (actionType === 'nudge' && getTaipeiHour() < 20) {
+    const isDemoPartner = receiverId.startsWith('U_DEMO_');
+    if (actionType === 'nudge' && !isDemoPartner && getTaipeiHour() < 20) {
       res.status(400).json({
-        error: '「輕輕拍拍」於每日晚間 20:00 後開放，白天先讓夥伴自在生活喔！'
+        error: '「輕輕拍拍」於每日晚間 20:00 後開放，白天先讓夥伴自在生活喔！（虛擬體驗夥伴則全天開放測試）'
       });
       return;
     }

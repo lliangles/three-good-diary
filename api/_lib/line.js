@@ -489,6 +489,13 @@ export function buildGroupProgressFlex({ members, checkedCount, totalCount }) {
   return {
     type: 'flex',
     altText: `🌱 三好共好圈・今日善念進度 ${checkedCount}/${totalCount} (${percent}%)`,
+    quickReply: {
+      items: [
+        { type: 'action', action: { type: 'message', label: '🤝 加入共好', text: '加入共好' } },
+        { type: 'action', action: { type: 'message', label: '📊 今日進度', text: '今日進度' } },
+        { type: 'action', action: { type: 'message', label: '✨ 群組體驗', text: '/群組體驗' } }
+      ]
+    },
     contents: {
       type: 'bubble',
       size: 'mega',

@@ -98,18 +98,18 @@
               <span>{{ friend.cheered_today ? '已送歡喜' : '給人歡喜' }}</span>
             </button>
 
-            <!-- 未打卡：20:00 後輕輕拍拍 -->
+            <!-- 未打卡：20:00 後輕輕拍拍（虛擬體驗夥伴全天開放測試） -->
             <button
               v-else
               type="button"
               class="btn sm-btn"
               :class="friend.nudged_today ? 'btn-soft' : 'btn-ghost'"
-              :disabled="friend.nudged_today || !canNudgeNow || busyId === friend.friend_id"
-              :title="canNudgeNow ? '輕輕提醒夥伴打卡' : '每日晚間 20:00 後開放輕輕拍拍'"
+              :disabled="friend.nudged_today || !canNudgeFriend(friend) || busyId === friend.friend_id"
+              :title="canNudgeFriend(friend) ? '輕輕提醒夥伴打卡' : '每日晚間 20:00 後開放輕輕拍拍'"
               @click="handleAction(friend, 'nudge')"
             >
               <PhBellRinging :size="15" weight="bold" />
-              <span>{{ friend.nudged_today ? '已拍拍' : canNudgeNow ? '輕輕拍拍' : '20:00開放' }}</span>
+              <span>{{ friend.nudged_today ? '已拍拍' : canNudgeFriend(friend) ? '輕輕拍拍' : '20:00開放' }}</span>
             </button>
 
             <button
@@ -173,6 +173,14 @@ const busyId = ref('');
 const confirmUnbind = ref(null);
 
 const checkedCount = computed(() => friends.value.filter((f) => f.checked_in_today).length);
+
+function canNudgeFriend(friend) {
+  if (!friend) return false;
+  if (String(friend.friend_id || '').startsWith('U_DEMO_') || String(friend.friend_id || '').startsWith('DEMO_')) {
+    return true;
+  }
+  return canNudgeNow.value;
+}
 
 function badgeIcon(goodType) {
   if (goodType === '做好事') return PhSun;
