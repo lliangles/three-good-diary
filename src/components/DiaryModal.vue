@@ -59,12 +59,14 @@ const moodIcon = computed(() => MOOD_ICON[props.diary.mood_score] || PhSmiley);
 const goodIcon = computed(() => {
   if (props.diary.good_type === '做好事') return PhSun;
   if (props.diary.good_type === '說好話') return PhFlower;
+  if (props.diary.good_type === '日常紀錄') return PhLeaf;
   return PhHeart;
 });
 
 const goodClass = computed(() => {
   if (props.diary.good_type === '做好事') return 'pill-do';
   if (props.diary.good_type === '說好話') return 'pill-speak';
+  if (props.diary.good_type === '日常紀錄') return 'pill-gold';
   return 'pill-think';
 });
 </script>

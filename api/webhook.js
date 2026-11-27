@@ -29,7 +29,9 @@ const MOOD_VALUES = new Set(['1', '2', '3', '4', '5']);
 const MANUAL_TAG_MAP = {
   '選：做好事': '做好事', '選做好事': '做好事', '做好事': '做好事',
   '選：說好話': '說好話', '選說好話': '說好話', '說好話': '說好話',
-  '選：存好心': '存好心', '選存好心': '存好心', '存好心': '存好心'
+  '選：存好心': '存好心', '選存好心': '存好心', '存好心': '存好心',
+  '選：都沒有': '日常紀錄', '選都沒有': '日常紀錄', '都沒有': '日常紀錄',
+  '日常紀錄': '日常紀錄', '日常': '日常紀錄', '無': '日常紀錄', '純紀錄': '日常紀錄'
 };
 
 // 關閉自動 JSON 解析，保留原始位元組以供 LINE HMAC-SHA256 簽章驗證
@@ -559,7 +561,8 @@ async function handleUserEvent(event) {
         }
         const updatedAnalysis = { ...analysis, good_type: picked, needs_manual_tag: false };
         await updateDraft(userId, { draft_analysis: updatedAnalysis });
-        const previewText = `好的，今天就記作「${picked}」。\n\n在存檔之前，今天的心情你覺得幾分？`;
+        const labelNote = picked === '日常紀錄' ? '「日常紀錄」（不硬套三好標籤）' : `「${picked}」`;
+        const previewText = `好的，今天就記作${labelNote}。\n\n在存檔之前，今天的心情你覺得幾分？`;
         await replyMessage(replyToken, buildMoodQuickReply(previewText));
         return;
       }

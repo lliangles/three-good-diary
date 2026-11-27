@@ -40,6 +40,7 @@
           <PhSun v-if="cell.stampKey === 'do'" :size="14" weight="fill" />
           <PhFlower v-else-if="cell.stampKey === 'speak'" :size="14" weight="fill" />
           <PhHeart v-else-if="cell.stampKey === 'think'" :size="14" weight="fill" />
+          <PhLeaf v-else-if="cell.stampKey === 'daily'" :size="14" weight="fill" />
         </span>
         <span v-else class="day-icon empty-slot"></span>
       </button>
@@ -51,7 +52,7 @@
 
 <script setup>
 import { computed } from 'vue';
-import { PhCaretLeft, PhCaretRight, PhFlower, PhHeart, PhSun } from '@phosphor-icons/vue';
+import { PhCaretLeft, PhCaretRight, PhFlower, PhHeart, PhLeaf, PhSun } from '@phosphor-icons/vue';
 
 const props = defineProps({
   month: { type: String, required: true },
@@ -66,7 +67,8 @@ const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
 const STAMP_MAP = {
   做好事: { key: 'do', cls: 'stamp-do' },
   說好話: { key: 'speak', cls: 'stamp-speak' },
-  存好心: { key: 'think', cls: 'stamp-think' }
+  存好心: { key: 'think', cls: 'stamp-think' },
+  日常紀錄: { key: 'daily', cls: 'stamp-daily' }
 };
 
 const monthMeta = computed(() => {
@@ -216,6 +218,11 @@ function shiftMonth(delta) {
   border-color: rgba(219, 39, 119, 0.32);
 }
 
+.day-cell.stamp-daily {
+  background: #F3E9D7;
+  border-color: rgba(155, 107, 63, 0.35);
+}
+
 .day-num {
   font-size: 11px;
   font-weight: 700;
@@ -233,6 +240,7 @@ function shiftMonth(delta) {
 .stamp-do .day-icon { color: var(--do-good); }
 .stamp-speak .day-icon { color: var(--speak-good); }
 .stamp-think .day-icon { color: var(--think-good); }
+.stamp-daily .day-icon { color: #7A5533; }
 
 .cal-hint {
   margin: 12px 0 0;

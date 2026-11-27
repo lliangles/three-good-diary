@@ -150,6 +150,7 @@ import {
   PhHeartStraight,
   PhHourglass,
   PhKey,
+  PhLeaf,
   PhPaperPlaneTilt,
   PhShieldCheck,
   PhSun,
@@ -185,12 +186,14 @@ function canNudgeFriend(friend) {
 function badgeIcon(goodType) {
   if (goodType === '做好事') return PhSun;
   if (goodType === '說好話') return PhFlower;
+  if (goodType === '日常紀錄') return PhLeaf;
   return PhHeart;
 }
 
 function badgeClass(goodType) {
   if (goodType === '做好事') return 'pill-do';
   if (goodType === '說好話') return 'pill-speak';
+  if (goodType === '日常紀錄') return 'pill-gold';
   return 'pill-think';
 }
 

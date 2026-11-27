@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS public.diaries (
   entry_date DATE NOT NULL,
   content TEXT NOT NULL,
   ai_reply TEXT NOT NULL,
-  good_type TEXT NOT NULL CHECK (good_type IN ('做好事', '說好話', '存好心')),
+  good_type TEXT NOT NULL CHECK (good_type IN ('做好事', '說好話', '存好心', '日常紀錄')),
   four_gives TEXT NOT NULL CHECK (four_gives IN ('給人信心', '給人歡喜', '給人希望', '給人方便')),
   mood_score INTEGER NOT NULL DEFAULT 4 CHECK (mood_score BETWEEN 1 AND 5),
   matched_quote_id TEXT NOT NULL,

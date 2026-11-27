@@ -14,7 +14,8 @@ export const DAILY_PROMPTS = [
 export const GOOD_TYPE_META = {
   做好事: { emoji: '☀️', color: '#4F6B47', bg: '#EDF2E7' },
   說好話: { emoji: '🌸', color: '#9B6B3F', bg: '#FAF5EC' },
-  存好心: { emoji: '💖', color: '#9C6B6B', bg: '#F6EDE7' }
+  存好心: { emoji: '💖', color: '#9C6B6B', bg: '#F6EDE7' },
+  日常紀錄: { emoji: '🍃', color: '#6B5A4A', bg: '#F3E9D7' }
 };
 
 export function verifyLineSignature(rawBodyBuffer, signatureHeader) {
@@ -180,16 +181,17 @@ export function buildDraftAckMessage(segmentCount) {
   };
 }
 
-// AI 不確定時請使用者自己挑三好分類
+// AI 不確定時請使用者自己挑三好分類（或選擇「都沒有」存為純粹的日常紀錄）
 export function buildGoodTypePickerMessage() {
   return {
     type: 'text',
-    text: 'AI 一時抓不準今天的內容算哪一好，由你自己選比較準：你覺得今天這件事比較接近哪一好？',
+    text: 'AI 一時抓不準今天的內容算哪一好，由你自己選比較準：你覺得今天這件事比較接近哪一好？（若都不屬於，也可以選「都沒有」存為日常紀錄）',
     quickReply: {
       items: [
         { type: 'action', action: { type: 'message', label: '做好事', text: '選：做好事' } },
         { type: 'action', action: { type: 'message', label: '說好話', text: '選：說好話' } },
         { type: 'action', action: { type: 'message', label: '存好心', text: '選：存好心' } },
+        { type: 'action', action: { type: 'message', label: '都沒有（日常）', text: '選：都沒有' } },
         { type: 'action', action: { type: 'message', label: '取消', text: '取消' } }
       ]
     }
