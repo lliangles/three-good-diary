@@ -185,6 +185,64 @@ async function seedJudgeDemoData(lineUserId, profile) {
     })
     .eq('line_user_id', lineUserId);
 
+  // 建立 2 位虛擬共好夥伴（1 位今日已打卡可測「給人歡喜」；1 位今日尚未打卡且固定邀請碼 DEMO88 可測「輸入邀請碼綁定」與「輕輕拍拍」）
+  const demoFriendLitId = 'U_DEMO_PARTNER_LIT';
+  const demoFriendWaitId = 'U_DEMO_PARTNER_WAIT';
+  await supabase.from('users').upsert(
+    [
+      {
+        line_user_id: demoFriendLitId,
+        display_name: '晨光夥伴（體驗）',
+        picture_url: '',
+        invite_code: 'DEMO77',
+        streak_days: 5,
+        last_checkin_date: todayStr,
+        reminder_enabled: false
+      },
+      {
+        line_user_id: demoFriendWaitId,
+        display_name: '暖陽夥伴（體驗）',
+        picture_url: '',
+        invite_code: 'DEMO88',
+        streak_days: 3,
+        last_checkin_date: yesterdayStr,
+        reminder_enabled: false
+      }
+    ],
+    { onConflict: 'line_user_id' }
+  );
+
+  await supabase.from('diaries').upsert(
+    {
+      line_user_id: demoFriendLitId,
+      entry_date: todayStr,
+      content: '今天在圖書館把座位讓給看起來很疲憊的同學。',
+      ai_reply: '小小的體貼就能為他人卸下疲憊，謝謝你的溫柔善舉。',
+      good_type: '做好事',
+      four_gives: '給人方便',
+      mood_score: 5,
+      matched_quote_id: 'Q08'
+    },
+    { onConflict: 'line_user_id,entry_date' }
+  );
+
+  // 預設先幫使用者綁好「晨光夥伴（DEMO77）」，並留「暖陽夥伴（DEMO88）」讓你或評審也能隨時測試輸入邀請碼 DEMO88 綁定
+  await supabase.from('friendships').upsert(
+    [
+      { user_id: lineUserId, friend_id: demoFriendLitId },
+      { user_id: demoFriendLitId, friend_id: lineUserId }
+    ],
+    { onConflict: 'user_id,friend_id' }
+  );
+
+  // 清除今日對虛擬夥伴的送暖紀錄，確保每次 /demo 都能重新測試點擊「給人歡喜」按鈕
+  await supabase
+    .from('cheer_logs')
+    .delete()
+    .eq('sender_id', lineUserId)
+    .in('receiver_id', [demoFriendLitId, demoFriendWaitId])
+    .eq('action_date', todayStr);
+
   return user;
 }
 
@@ -299,7 +357,7 @@ async function handleUserEvent(event) {
     await replyMessage(replyToken, [
       {
         type: 'text',
-        text: '已為您載入過去 6 天的模擬三好打卡資料（目前連續 6 天）。\n\n現在只要直接輸入一句今天的感恩、分段也可以，最後打「完成」就能立刻體驗：\n1. 第 7 天「含苞待放」里程碑法語卡解鎖\n2. 打開 LIFF 檢視完整三好月曆與屬性雷達圖'
+        text: '已為您載入過去 6 天的模擬三好打卡資料（目前連續 6 天），並綁定 1 位虛擬共好夥伴「晨光夥伴」（另可輸入邀請碼 DEMO88 測試新增第 2 位夥伴「暖陽夥伴」）。\n\n現在只要直接輸入一句今天的感恩、分段也可以，最後打「完成」就能立刻體驗：\n1. 第 7 天「含苞待放」里程碑法語卡解鎖\n2. 打開 LIFF 檢視完整三好月曆、雷達圖與共好夥伴送暖'
       },
       buildDailyPromptMessage()
     ]);

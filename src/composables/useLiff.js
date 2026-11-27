@@ -169,18 +169,41 @@ export function useLiff() {
         }
       };
 
-      const res = await liff.shareTargetPicker([flexInvite]);
-      if (res) {
-        return { method: 'line' };
+      try {
+        const res = await liff.shareTargetPicker([flexInvite]);
+        if (res) {
+          return { method: 'line' };
+        }
+        return { method: 'cancelled' };
+      } catch (err) {
+        console.warn('shareTargetPicker error, falling back to LINE URL scheme:', err);
       }
-      return { method: 'cancelled' };
+    }
+
+    // 保底機制：若 shareTargetPicker 未啟用或在外部瀏覽器，直接透過 LINE URL Scheme 喚起選好友視窗
+    const lineShareUrl = `https://line.me/R/msg/text/?${encodeURIComponent(text)}`;
+    if (!state.demoMode && liff.isInClient()) {
+      if (navigator.clipboard) {
+        await navigator.clipboard.writeText(text).catch(() => {});
+      }
+      liff.openWindow({ url: lineShareUrl, external: false });
+      return { method: 'line_url' };
+    }
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: '三好感恩共好日記・共好邀請', text });
+        return { method: 'native_share' };
+      } catch {
+        // 使用者取消或環境不支援則退回複製＋開啟 LINE 分享網址
+      }
     }
 
     if (navigator.clipboard) {
-      await navigator.clipboard.writeText(text);
-      return { method: 'clipboard' };
+      await navigator.clipboard.writeText(text).catch(() => {});
     }
-    return { method: 'manual', text };
+    window.open(lineShareUrl, '_blank', 'noopener');
+    return { method: 'line_url' };
   }
 
   function openWriteDiaryInLine() {

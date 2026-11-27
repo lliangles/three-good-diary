@@ -166,6 +166,16 @@ export default async function handler(req, res) {
             }
           };
 
+    // 若對象是虛擬體驗夥伴（U_DEMO_ 開頭），直接回傳成功，不呼叫真實 LINE Push API
+    if (receiverId.startsWith('U_DEMO_')) {
+      res.status(200).json({
+        ok: true,
+        pushDelivered: true,
+        message: actionType === 'cheer' ? '已送出「給人歡喜」暖心通知 💛' : '已輕輕拍拍提醒夥伴 🌙'
+      });
+      return;
+    }
+
     const pushResult = await pushMessage(receiverId, messagePayload);
     if (!pushResult.ok) {
       res.status(200).json({

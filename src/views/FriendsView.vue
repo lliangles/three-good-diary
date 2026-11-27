@@ -210,12 +210,14 @@ async function copyCode() {
   }
 }
 
-  async function handleShare() {
+async function handleShare() {
   if (!inviteCode.value) return;
   try {
     const result = await shareInvite(inviteCode.value);
     if (result.method === 'line') {
       emit('notify', '已傳送共好邀請卡給 LINE 好友');
+    } else if (result.method === 'line_url' || result.method === 'native_share') {
+      emit('notify', '已開啟 LINE 好友轉傳選單（同時複製邀請連結）');
     } else if (result.method === 'clipboard') {
       emit('notify', '已複製邀請連結，可直接貼給 LINE 好友');
     }
