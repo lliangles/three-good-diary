@@ -259,7 +259,7 @@ async function handleGroupEvent(event) {
   if (event.type === 'join') {
     await replyMessage(replyToken, {
       type: 'text',
-      text: `大家好，我是「三好感恩共好日記」小幫手。\n\n為了保護隱私，大家只要在〔私訊〕跟我寫日記，群組裡只會顯示「三好徽章」與「達成率」，絕不公開私密原文。\n\n一、先加我為好友\n${getOaAddFriendUrl()}\n二、在群組輸入或點選下方「加入共好」完成登記\n三、隨時輸入「今日進度」查看本群組善念進度卡`,
+      text: `大家好，我是「三好感恩共好日記」！\n\n平常只要私訊跟我寫日記就好，群組裡只會顯示誰完成了跟拿到什麼徽章，不會公開大家的日記內容。\n\n想一起參加的話：\n1. 先點連結加我好友：${getOaAddFriendUrl()}\n2. 在群組點下面的「加入共好」\n3. 之後隨時傳「今日進度」就能看大家的進度卡囉`,
       quickReply: {
         items: [
           { type: 'action', action: { type: 'message', label: '加入共好', text: '加入共好' } },
@@ -276,7 +276,7 @@ async function handleGroupEvent(event) {
   if (['三好', '指令', '幫助', '功能', '/help', 'help'].includes(text.toLowerCase())) {
     await replyMessage(replyToken, {
       type: 'text',
-      text: `三好共好群組・快捷指令小幫手\n\n・輸入「加入共好」：將自己登記進本群組共好圈（需先加官方帳號好友）\n・輸入「今日進度」：即時查看本群組今日三好徽章與達成率進度卡\n\n也可直接點選下方快捷按鈕：`,
+      text: `在群組裡可以用這兩個指令（也可以直接點下面的按鈕）：\n\n「加入共好」：把自己加進這個群組的共好名單（要先加我好友喔）\n「今日進度」：看看大家今天寫日記的進度跟徽章`,
       quickReply: {
         items: [
           { type: 'action', action: { type: 'message', label: '加入共好', text: '加入共好' } },
@@ -369,7 +369,7 @@ async function handleGroupEvent(event) {
     if (!memberProfile) {
       await replyMessage(replyToken, {
         type: 'text',
-        text: `系統目前還讀取不到您的名稱。\n請先點選下方連結將官方帳號加為好友，再回群組輸入一次「加入共好」即可參加：\n${getOaAddFriendUrl()}`
+        text: `我還看不到你的名字，應該是因為還沒加好友～\n先點下面的連結加我好友，再回群組傳一次「加入共好」就可以囉：\n${getOaAddFriendUrl()}`
       });
       return;
     }
@@ -391,7 +391,7 @@ async function handleGroupEvent(event) {
     await replyMessage(replyToken, [
       {
         type: 'text',
-        text: `歡迎〔${memberProfile.displayName}〕加入本群組共好圈。私訊完成今日感恩打卡後，這裡的進度條就會一起點亮。`
+        text: `歡迎 ${memberProfile.displayName} 一起加入！之後私訊寫完當天的日記，這裡的進度條就會跟著亮起來囉。`
       },
       buildGroupProgressFlex(progress)
     ]);
@@ -420,7 +420,7 @@ async function handleUserEvent(event) {
     await replyMessage(replyToken, [
       {
         type: 'text',
-        text: '歡迎來到「三好感恩共好日記」。\n\n這是專屬於你的私密善念空間。你可以隨時用文字（一句一句慢慢打都可以）或語音記錄生活裡的小確幸，等你打「完成」時我才會彙整。心情由你自己決定、確認後才存檔，存了就不會被改。\n\n想體驗完整流程可以輸入「/demo」一鍵載入 6 天模擬資料。'
+        text: '嗨，歡迎來到「三好感恩共好日記」！\n\n平常有什麼想記下來的小事，隨時打字（分好幾句慢慢打也行）或傳語音給我都可以，等你傳「完成」我再幫你整理。心情幾分由你自己選，看過預覽按確認才會存起來。\n\n如果想先看怎麼用可以傳「功能說明」，想直接試試完整效果也可以傳「/demo」載入 6 天的體驗資料。'
       },
       buildDailyPromptMessage()
     ]);
@@ -482,7 +482,7 @@ async function handleUserEvent(event) {
     await getSupabase().from('users')
       .update({ reminder_enabled: false, updated_at: new Date().toISOString() })
       .eq('line_user_id', userId);
-    await replyMessage(replyToken, { type: 'text', text: '已關閉每日晚間定時提醒。想重新開啟時輸入「開啟提醒」即可。' });
+    await replyMessage(replyToken, { type: 'text', text: '好喔，已經幫你把每晚的提醒關掉了。之後想重開隨時傳「開啟提醒」就行。' });
     return;
   }
 
@@ -490,7 +490,7 @@ async function handleUserEvent(event) {
     await getSupabase().from('users')
       .update({ reminder_enabled: true, updated_at: new Date().toISOString() })
       .eq('line_user_id', userId);
-    await replyMessage(replyToken, { type: 'text', text: '已為你開啟每日晚間 20:00 的暖心感恩提問提醒。' });
+    await replyMessage(replyToken, { type: 'text', text: '好喔，已經幫你打開提醒了，每天晚上 8 點會提醒你來記一下今天的事。' });
     return;
   }
 
@@ -514,7 +514,7 @@ async function handleUserEvent(event) {
         if (result.tooShort) {
           await replyMessage(replyToken, {
             type: 'text',
-            text: '這段有點太短，AI 不太抓得到今天的感受。再多寫一兩句看看吧——發生什麼、心裡的感受、或對誰說了什麼都可以。寫完再打「完成」。',
+            text: '這段稍微短了一點，我還不太確定發生了什麼事。要不要再多補一兩句呢？像是發生什麼事、對誰說了什麼或心裡的感覺都可以，寫完再傳「完成」給我。',
             quickReply: {
               items: [
                 { type: 'action', action: { type: 'message', label: '完成', text: '完成' } },
@@ -528,7 +528,7 @@ async function handleUserEvent(event) {
           await replyMessage(replyToken, buildGoodTypePickerMessage());
           return;
         }
-        const previewText = `已經幫你整理好了，分類是「${result.analysis.good_type}」。\n\n在存檔之前，今天的心情你覺得幾分？`;
+        const previewText = `幫你整理好了，今天這篇分在「${result.analysis.good_type}」。\n\n存起來之前，你覺得今天的心情大概幾分？`;
         await replyMessage(replyToken, buildMoodQuickReply(previewText));
         return;
       }
@@ -552,14 +552,13 @@ async function handleUserEvent(event) {
         }
         const updatedAnalysis = { ...analysis, good_type: picked, needs_manual_tag: false };
         await updateDraft(userId, { draft_analysis: updatedAnalysis });
-        const labelNote = picked === '日常紀錄' ? '「日常紀錄」（不硬套三好標籤）' : `「${picked}」`;
-        const previewText = `好的，今天就記作${labelNote}。\n\n在存檔之前，今天的心情你覺得幾分？`;
+        const previewText = `好，那今天就記在「${picked}」。\n\n存起來之前，你覺得今天的心情大概幾分？`;
         await replyMessage(replyToken, buildMoodQuickReply(previewText));
         return;
       }
 
       if (!MOOD_VALUES.has(text)) {
-        await replyMessage(replyToken, buildMoodQuickReply('請選今天心情的分數（1–5）。'));
+        await replyMessage(replyToken, buildMoodQuickReply('選一下今天的心情分數吧（1 到 5 分）。'));
         return;
       }
       const moodScore = Number.parseInt(text, 10);
@@ -583,7 +582,7 @@ async function handleUserEvent(event) {
         const { analysis, nextStreak, isMilestone, overwritten } = await saveConfirmedDiary(user);
         const reply = overwritten
           ? [
-              { type: 'text', text: '已覆蓋你今天先前的日記，連續天數不變。' },
+              { type: 'text', text: '已經幫你換成剛剛這篇日記囉，連續天數一樣幫你留著。' },
               buildDiaryReplyFlex({ analysis, streakDays: nextStreak, isMilestone })
             ]
           : buildDiaryReplyFlex({ analysis, streakDays: nextStreak, isMilestone });
@@ -597,12 +596,12 @@ async function handleUserEvent(event) {
           draft_mood: null,
           draft_analysis: null
         });
-        await replyMessage(replyToken, { type: 'text', text: '好，我把剛才那次清掉了。重新寫一句今天的感恩開始吧，寫完打「完成」。' });
+        await replyMessage(replyToken, { type: 'text', text: '好，我把剛才那次清掉了。重新跟我說說今天的事吧，寫完傳「完成」就好。' });
         return;
       }
       await replyMessage(replyToken, {
         type: 'text',
-        text: '請選「確認儲存」或「修改重寫」。',
+        text: '要按「確認儲存」存起來，還是「修改重寫」呢？',
         quickReply: {
           items: [
             { type: 'action', action: { type: 'message', label: '確認儲存', text: '確認儲存' } },

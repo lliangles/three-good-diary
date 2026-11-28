@@ -151,7 +151,7 @@ export function buildDailyPromptMessage() {
   const prompt = DAILY_PROMPTS[Math.floor(Math.random() * DAILY_PROMPTS.length)];
   return {
     type: 'text',
-    text: `今日三好感恩時光\n\n${prompt}\n\n可以一句一句慢慢打，想到什麼就寫什麼——是誰、什麼事、什麼感覺都行。都寫完了打「完成」，我才會幫你整理成今日日記；心情幾分由你自己決定。\n\n（隨時打「取消」清掉重來）`,
+    text: `${prompt}\n\n想到什麼就慢慢打，分好幾句或傳語音都可以。都說完了傳「完成」，我再幫你整理成今天的日記，想重來隨時傳「取消」就好。`,
     quickReply: {
       items: [
         { type: 'action', action: { type: 'message', label: '完成', text: '完成' } },
@@ -196,7 +196,7 @@ export function buildChatReply(text) {
 export function buildFeatureGuideMessage(guide) {
   return {
     type: 'text',
-    text: `三好感恩共好日記・功能說明\n\n${guide}`,
+    text: `簡單跟你說這裡怎麼用：\n\n${guide}`,
     quickReply: { items: [START_DIARY_BUTTON] }
   };
 }
@@ -205,7 +205,7 @@ export function buildFeatureGuideMessage(guide) {
 export function buildGoodTypePickerMessage() {
   return {
     type: 'text',
-    text: 'AI 一時抓不準今天的內容算哪一好，由你自己選比較準：你覺得今天這件事比較接近哪一好？（若都不屬於，也可以選「都沒有」存為日常紀錄）',
+    text: '這段我比較拿不準要分在哪一類，你自己選最準！你覺得今天這件事比較接近哪一個？（如果都不算，也可以選「都沒有」單純當日常紀錄）',
     quickReply: {
       items: [
         { type: 'action', action: { type: 'message', label: '做好事', text: '選：做好事' } },
@@ -342,7 +342,7 @@ export function buildDraftPreviewFlex({ analysis, moodScore, mergedText }) {
     },
     {
       type: 'text',
-      text: '請問要確認儲存，或是修改重寫？',
+      text: '看看這樣整理可以嗎？沒問題就按「確認儲存」，想重來可以按「修改重寫」。',
       quickReply: {
         items: [
           { type: 'action', action: { type: 'message', label: '確認儲存', text: '確認儲存' } },

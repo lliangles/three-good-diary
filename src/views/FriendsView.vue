@@ -4,10 +4,10 @@
     <section class="glass-card privacy-card">
       <div class="privacy-head">
         <PhShieldCheck :size="22" weight="fill" color="#4F6B47" />
-        <h2>隱私友善共好圈</h2>
+        <h2>安心陪伴，不看日記內容</h2>
       </div>
       <p>
-        好友清單<strong>僅顯示今日打卡燈號與三好徽章</strong>，日記原文受到 API 層嚴格隔離，絕不對外公開。
+        好友之間<strong>只看得到今天有沒有寫日記和拿到哪個三好徽章</strong>，你寫的日記內容只有自己看得到喔。
       </p>
     </section>
 
