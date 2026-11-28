@@ -181,6 +181,26 @@ export function buildDraftAckMessage(segmentCount) {
   };
 }
 
+const START_DIARY_BUTTON = { type: 'action', action: { type: 'message', label: '寫日記', text: '寫日記' } };
+const FEATURE_GUIDE_BUTTON = { type: 'action', action: { type: 'message', label: '功能說明', text: '功能說明' } };
+
+// 尚未開始寫日記時的簡短回覆（不寫入草稿）：每則都引導使用者記下今天的小事
+export function buildChatReply(text) {
+  return {
+    type: 'text',
+    text: `${text}\n\n要不要記下今天發生的一件小事呢？`,
+    quickReply: { items: [START_DIARY_BUTTON, FEATURE_GUIDE_BUTTON] }
+  };
+}
+
+export function buildFeatureGuideMessage(guide) {
+  return {
+    type: 'text',
+    text: `三好感恩共好日記・功能說明\n\n${guide}`,
+    quickReply: { items: [START_DIARY_BUTTON] }
+  };
+}
+
 // AI 不確定時請使用者自己挑三好分類（或選擇「都沒有」存為純粹的日常紀錄）
 export function buildGoodTypePickerMessage() {
   return {

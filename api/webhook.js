@@ -1,9 +1,11 @@
-import { analyzeDiaryEntry, meaningfulLength, triageMessage } from './_lib/gemini.js';
+import { analyzeDiaryEntry, meaningfulLength, triageMessage, USAGE_GUIDE } from './_lib/gemini.js';
 import {
+  buildChatReply,
   buildDailyPromptMessage,
   buildDiaryReplyFlex,
   buildDraftAckMessage,
   buildDraftPreviewFlex,
+  buildFeatureGuideMessage,
   buildGoodTypePickerMessage,
   buildGroupProgressFlex,
   buildMoodQuickReply,
@@ -477,6 +479,12 @@ async function handleUserEvent(event) {
     return;
   }
 
+  // 只顯示說明，不影響進行中的草稿
+  if (['/功能說明', '功能說明', '使用說明'].includes(text)) {
+    await replyMessage(replyToken, buildFeatureGuideMessage(USAGE_GUIDE));
+    return;
+  }
+
   if (['/我的邀請碼', '我的邀請碼', '邀請碼'].includes(text)) {
     await replyMessage(replyToken, {
       type: 'text',
@@ -630,7 +638,7 @@ async function handleUserEvent(event) {
       // 尚未開始寫日記時，招呼、提問或亂打只做簡短回應，不建立草稿
       const triage = await triageMessage(text);
       if (!triage.isDiary) {
-        await replyMessage(replyToken, { type: 'text', text: triage.reply });
+        await replyMessage(replyToken, buildChatReply(triage.reply));
         return;
       }
       // 使用者直接傳一句感恩，自動進入草稿模式並記下第一段
