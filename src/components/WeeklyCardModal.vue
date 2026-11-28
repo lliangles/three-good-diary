@@ -8,7 +8,26 @@
         </button>
       </div>
 
-      <!-- 供 html2canvas 擷取匯出的專屬圖卡 -->
+      <!-- 使用者看到的就是實際會儲存的那張圖片 -->
+      <template v-if="renderedDataUrl">
+        <img :src="renderedDataUrl" :alt="imageAlt" class="rendered-img" />
+        <p class="long-press-tip">手機可<strong>長按圖片</strong>儲存至相簿</p>
+      </template>
+      <div v-else class="img-placeholder" role="status">
+        {{ rendering ? '正在產生圖卡…' : '圖卡產生失敗，請按下方按鈕再試一次' }}
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" :disabled="rendering" @click="onAction">
+          <PhDownloadSimple :size="18" weight="bold" />
+          <span>{{ buttonLabel }}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 供 html2canvas 繪製成圖片的版型，放在畫面外。
+         不可改用 display:none / visibility:hidden / opacity:0，否則會畫出空白 -->
+    <div class="export-stage" aria-hidden="true">
       <div ref="cardRef" class="export-card">
         <!-- 四角水彩葉枝裝飾 -->
         <svg class="deco deco-tl" viewBox="0 0 120 120" aria-hidden="true">
@@ -57,24 +76,12 @@
           <span>做好事・說好話・存好心</span>
         </div>
       </div>
-
-      <div v-if="renderedDataUrl" class="preview-img-box">
-        <p class="long-press-tip">若未自動跳出選單，請<strong>直接長按下方圖片</strong>儲存至手機相簿：</p>
-        <img :src="renderedDataUrl" alt="每週善念摘要圖卡" class="rendered-img" />
-      </div>
-
-      <div class="actions">
-        <button type="button" class="btn btn-primary" :disabled="exporting" @click="downloadPng">
-          <PhDownloadSimple :size="18" weight="bold" />
-          <span>{{ exporting ? '正在產生圖卡…' : renderedDataUrl ? '重新儲存／分享圖卡' : '儲存／分享高畫質 PNG 圖卡' }}</span>
-        </button>
-      </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import html2canvas from 'html2canvas';
 import {
   PhDownloadSimple, PhFlower, PhFlowerLotus, PhHeart, PhSparkle, PhSun, PhX
@@ -89,8 +96,9 @@ const props = defineProps({
 const emit = defineEmits(['close', 'notify']);
 
 const cardRef = ref(null);
-const exporting = ref(false);
+const rendering = ref(true);
 const renderedDataUrl = ref('');
+let imageFile = null;
 
 const weekGoodCounts = computed(() => {
   const counts = { 做好事: 0, 說好話: 0, 存好心: 0 };
@@ -109,60 +117,93 @@ const featuredQuote = computed(() => {
   };
 });
 
-async function downloadPng() {
-  if (!cardRef.value) return;
-  exporting.value = true;
+const imageAlt = computed(() => {
+  const { startDate, endDate, count } = props.weeklySummary;
+  return `每週善念摘要圖卡：${startDate} 至 ${endDate}，本週打卡 ${count} 天，連續善念 ${props.streakDays} 天。法語：${featuredQuote.value.text}`;
+});
+
+const buttonLabel = computed(() => {
+  if (rendering.value) return '正在產生圖卡…';
+  return renderedDataUrl.value ? '儲存／分享圖卡' : '重新產生圖卡';
+});
+
+// 繪圖前先載入圖卡用到的字型，避免畫成替代字型
+async function waitForFonts(node) {
+  if (!document.fonts) return;
+  const loading = Promise.all(
+    [500, 600, 700, 900].map((weight) =>
+      document.fonts.load(`${weight} 14px "Noto Serif TC"`, node.textContent)
+    )
+  );
+  // 字型 CDN 過慢或離線時最多等 4 秒，之後照常產生
+  const timeout = new Promise((resolve) => setTimeout(resolve, 4000));
+  await Promise.race([loading, timeout]).catch(() => {});
+}
+
+async function renderCard() {
+  rendering.value = true;
   try {
+    await waitForFonts(cardRef.value);
+    if (!cardRef.value) return; // 視窗已關閉
     const canvas = await html2canvas(cardRef.value, {
-      scale: 2,
+      scale: 3,
       backgroundColor: null,
       useCORS: true
     });
-    const dataUrl = canvas.toDataURL('image/png');
-    renderedDataUrl.value = dataUrl;
-    const fileName = `三好善念週回顧_${props.weeklySummary.endDate}.png`;
-
-    // 1. 手機端（iOS / Android LIFF WebView）優先呼叫原生 Web Share API (支援直接「儲存影像」至手機相簿)
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-    if (blob && typeof File !== 'undefined' && navigator.canShare) {
-      const file = new File([blob], fileName, { type: 'image/png' });
-      if (navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({
-            files: [file],
-            title: '三好感恩共好日記・每週善念摘要'
-          });
-          emit('notify', '已開啟手機儲存／分享選單（點「儲存影像」即可存入相簿）');
-          return;
-        } catch (shareErr) {
-          if (shareErr?.name === 'AbortError') {
-            emit('notify', '已產生圖卡，也可直接長按下方圖片儲存至相簿');
-            return;
-          }
-        }
-      }
+    if (blob && typeof File !== 'undefined') {
+      const fileName = `三好善念週回顧_${props.weeklySummary.endDate}.png`;
+      imageFile = new File([blob], fileName, { type: 'image/png' });
     }
-
-    // 2. 電腦瀏覽器或未支援 File Share 的環境：觸發 <a download> 同時顯示可長按儲存的真實 <img>
-    const isMobileLine = /Line\//i.test(navigator.userAgent || '') || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
-    if (!isMobileLine) {
-      const link = document.createElement('a');
-      link.download = fileName;
-      link.href = dataUrl;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      emit('notify', '已下載每週善念摘要圖卡');
-    } else {
-      emit('notify', '圖卡已產生！請長按下方圖片選擇「儲存圖片」存入手機相簿');
-    }
+    renderedDataUrl.value = canvas.toDataURL('image/png');
   } catch (err) {
+    if (!cardRef.value) return;
     console.error('html2canvas error:', err);
-    emit('notify', '圖卡產生失敗，可直接截圖保存');
+    emit('notify', '圖卡產生失敗，請再試一次');
   } finally {
-    exporting.value = false;
+    rendering.value = false;
   }
 }
+
+async function shareImage() {
+  // 1. 手機端（iOS / Android LIFF WebView）優先呼叫原生 Web Share API (支援直接「儲存影像」至手機相簿)
+  //    圖片已事先產生好，點擊後可立刻呼叫，避免 iOS 因等待過久而拒絕開啟選單
+  if (imageFile && navigator.canShare?.({ files: [imageFile] })) {
+    try {
+      await navigator.share({
+        files: [imageFile],
+        title: '三好感恩共好日記・每週善念摘要'
+      });
+      emit('notify', '已開啟手機儲存／分享選單（點「儲存影像」即可存入相簿）');
+      return;
+    } catch (shareErr) {
+      if (shareErr?.name === 'AbortError') {
+        emit('notify', '也可直接長按圖片儲存至相簿');
+        return;
+      }
+    }
+  }
+
+  // 2. 電腦瀏覽器下載檔案；手機若不支援 File Share 則引導長按圖片
+  const isMobileLine = /Line\//i.test(navigator.userAgent || '') || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
+  if (!isMobileLine && imageFile) {
+    const link = document.createElement('a');
+    link.download = imageFile.name;
+    link.href = renderedDataUrl.value;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    emit('notify', '已下載每週善念摘要圖卡');
+  } else {
+    emit('notify', '請長按圖片選擇「儲存圖片」存入手機相簿');
+  }
+}
+
+function onAction() {
+  return renderedDataUrl.value ? shareImage() : renderCard();
+}
+
+onMounted(renderCard);
 </script>
 
 <style scoped>
@@ -192,16 +233,27 @@ async function downloadPng() {
   cursor: pointer;
 }
 
+.export-stage {
+  position: fixed;
+  top: 0;
+  left: -10000px;
+  width: 360px; /* 固定寬度，讓各裝置產生的圖卡版面一致 */
+  pointer-events: none;
+}
+
 .export-card {
+  /* html2canvas 不支援全站的 palt 標點壓縮，開啟時標點會重疊消失 */
+  font-feature-settings: normal;
   position: relative;
   overflow: hidden;
   border-radius: 24px;
   padding: 24px 20px;
   color: #4A3A2E;
+  /* 漸層須淡出到「同色、透明度 0」：寫 transparent 在繪製成圖片時會出現灰色色塊 */
   background:
-    radial-gradient(ellipse 60% 40% at 15% 15%, rgba(212, 165, 165, 0.45) 0%, transparent 60%),
-    radial-gradient(ellipse 55% 45% at 85% 85%, rgba(155, 181, 147, 0.4) 0%, transparent 60%),
-    radial-gradient(ellipse 40% 30% at 50% 50%, rgba(255, 248, 225, 0.6) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 40% at 15% 15%, rgba(212, 165, 165, 0.45) 0%, rgba(212, 165, 165, 0) 60%),
+    radial-gradient(ellipse 55% 45% at 85% 85%, rgba(155, 181, 147, 0.4) 0%, rgba(155, 181, 147, 0) 60%),
+    radial-gradient(ellipse 40% 30% at 50% 50%, rgba(255, 248, 225, 0.6) 0%, rgba(255, 248, 225, 0) 70%),
     linear-gradient(165deg, #FAF5EC 0%, #F3E9D7 55%, #E8D4B0 100%);
   box-shadow: 0 16px 32px -12px rgba(155, 107, 63, 0.3);
 }
@@ -246,7 +298,6 @@ async function downloadPng() {
   padding: 16px 10px;
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.6);
 }
 
@@ -339,27 +390,32 @@ async function downloadPng() {
   width: 100%;
 }
 
-.preview-img-box {
-  margin-top: 14px;
-  padding: 12px;
-  border-radius: 16px;
-  background: rgba(250, 245, 236, 0.9);
-  border: 1px dashed rgba(188, 143, 90, 0.45);
+.img-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 360px;
+  padding: 16px;
+  border-radius: 24px;
+  background: var(--gold-100);
+  color: #7A5533;
+  font-size: 13px;
   text-align: center;
 }
 
 .long-press-tip {
-  margin: 0 0 8px;
+  margin: 10px 0 0;
   font-size: 12px;
+  text-align: center;
   color: #7A5533;
 }
 
 .rendered-img {
   width: 100%;
   height: auto;
-  border-radius: 14px;
+  border-radius: 24px;
   display: block;
-  box-shadow: 0 6px 16px -6px rgba(155, 107, 63, 0.25);
+  box-shadow: 0 16px 32px -12px rgba(155, 107, 63, 0.3);
   -webkit-touch-callout: default;
   user-select: auto;
 }
