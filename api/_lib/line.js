@@ -181,19 +181,6 @@ export function buildDraftAckMessage(segmentCount) {
   };
 }
 
-// 閒聊／提問的簡短回覆（不寫入草稿），附上開始寫日記的快捷按鈕
-export function buildChatReply(text) {
-  return {
-    type: 'text',
-    text,
-    quickReply: {
-      items: [
-        { type: 'action', action: { type: 'message', label: '寫日記', text: '寫日記' } }
-      ]
-    }
-  };
-}
-
 // AI 不確定時請使用者自己挑三好分類（或選擇「都沒有」存為純粹的日常紀錄）
 export function buildGoodTypePickerMessage() {
   return {

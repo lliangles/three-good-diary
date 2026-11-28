@@ -1,6 +1,5 @@
-import { analyzeDiaryEntry, GUIDE_REPLY, meaningfulLength, triageMessage } from './_lib/gemini.js';
+import { analyzeDiaryEntry, meaningfulLength, triageMessage } from './_lib/gemini.js';
 import {
-  buildChatReply,
   buildDailyPromptMessage,
   buildDiaryReplyFlex,
   buildDraftAckMessage,
@@ -540,19 +539,6 @@ async function handleUserEvent(event) {
         await replyMessage(replyToken, buildMoodQuickReply(previewText));
         return;
       }
-      if (START_DRAFT_WORDS.has(text)) {
-        await replyMessage(replyToken, buildDailyPromptMessage());
-        return;
-      }
-      // 草稿還沒有任何內容時，先分辨是不是閒聊／亂打，避免一開始就全部記下
-      if (!user.draft_segments?.length) {
-        const triage = await triageMessage(text);
-        // 使用者已主動開始寫日記，AI 無法判斷時一律記下，不漏掉內容
-        if (!triage.isDiary && !triage.aiUnavailable) {
-          await replyMessage(replyToken, buildChatReply(triage.reply));
-          return;
-        }
-      }
       // 一般內容：加入草稿片段
       const segments = await appendSegment(user, text);
       await replyMessage(replyToken, buildDraftAckMessage(segments.length));
@@ -641,15 +627,10 @@ async function handleUserEvent(event) {
         await replyMessage(replyToken, buildDailyPromptMessage());
         return;
       }
-      // 沒有草稿時打出的操作指令：直接提示，不當成日記內容
-      if (FINISH_WORDS.has(text) || CANCEL_WORDS.has(text) || CONFIRM_WORDS.has(text) || REWRITE_WORDS.has(text)) {
-        await replyMessage(replyToken, buildChatReply(GUIDE_REPLY));
-        return;
-      }
-      // 閒聊、提問或亂打只做簡短回應，不建立草稿
+      // 尚未開始寫日記時，招呼、提問或亂打只做簡短回應，不建立草稿
       const triage = await triageMessage(text);
       if (!triage.isDiary) {
-        await replyMessage(replyToken, buildChatReply(triage.reply));
+        await replyMessage(replyToken, { type: 'text', text: triage.reply });
         return;
       }
       // 使用者直接傳一句感恩，自動進入草稿模式並記下第一段
