@@ -431,7 +431,7 @@ async function handleUserEvent(event) {
   const msgType = event.message?.type;
 
   if (msgType === 'audio') {
-    const user = await ensureUser(userId, profile);
+    const user = await clearStaleDraft(await ensureUser(userId, profile));
     const audioBase64 = await getMessageAudioBase64(event.message.id);
     if (!audioBase64) {
       await replyMessage(replyToken, { type: 'text', text: '剛剛語音檔讀取有點不順，請再試一次或改用文字。' });
@@ -445,22 +445,7 @@ async function handleUserEvent(event) {
   const text = (event.message.text || '').trim();
   if (!text) return;
 
-  let user = await ensureUser(userId, profile);
-  // 隔夜殘留草稿自動清理：若草稿不是今天（台北時區）更新的，自動重置為 idle，避免隔天打字接在昨天的舊草稿後面
-  if (user.draft_state && user.draft_state !== 'idle' && user.draft_updated_at) {
-    const draftDateStr = getTaipeiToday(new Date(user.draft_updated_at));
-    const todayStr = getTaipeiToday();
-    if (draftDateStr !== todayStr) {
-      await resetDraft(userId);
-      user = {
-        ...user,
-        draft_state: 'idle',
-        draft_segments: [],
-        draft_mood: null,
-        draft_analysis: null
-      };
-    }
-  }
+  const user = await clearStaleDraft(await ensureUser(userId, profile));
   const state = user.draft_state || 'idle';
 
   // === 全域指令（任何狀態皆可觸發，會重置草稿） ===
@@ -660,6 +645,20 @@ async function handleUserEvent(event) {
 
 // === 草稿狀態機 helpers ===
 
+// 隔夜殘留草稿自動清理：若草稿不是今天（台北時區）更新的，自動重置為 idle，避免隔天的訊息接在昨天的舊草稿後面
+async function clearStaleDraft(user) {
+  if (!user.draft_state || user.draft_state === 'idle' || !user.draft_updated_at) return user;
+  if (getTaipeiToday(new Date(user.draft_updated_at)) === getTaipeiToday()) return user;
+  await resetDraft(user.line_user_id);
+  return {
+    ...user,
+    draft_state: 'idle',
+    draft_segments: [],
+    draft_mood: null,
+    draft_analysis: null
+  };
+}
+
 async function resetDraft(userId) {
   const supabase = getSupabase();
   await supabase.from('users').update({
@@ -760,6 +759,18 @@ async function processVoiceCheckin({ user, replyToken, audioBase64, audioMimeTyp
     return;
   }
   const transcript = (analysis.transcript || '').trim();
+
+  // 與文字一致：尚未開始寫日記時，招呼、提問或閒聊只做簡短回應，不建立草稿
+  if (transcript && (user.draft_state || 'idle') === 'idle') {
+    const triage = await triageMessage(transcript);
+    if (!triage.isDiary) {
+      await replyMessage(replyToken, [
+        { type: 'text', text: `已將你的語音轉成文字：\n「${transcript}」` },
+        buildChatReply(triage.reply)
+      ]);
+      return;
+    }
+  }
 
   if (meaningfulLength(transcript) < 6) {
     await replyMessage(replyToken, {
