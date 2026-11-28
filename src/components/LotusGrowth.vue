@@ -144,7 +144,7 @@ const milestones = [
 .progress-track {
   height: 9px;
   border-radius: 999px;
-  background: #f3f4f6;
+  background: #EAE0CF;
   overflow: hidden;
 }
 
@@ -173,14 +173,15 @@ const milestones = [
 .dot {
   font-size: 10px;
   font-weight: 700;
-  padding: 2px 7px;
+  padding: 2px 8px;
   border-radius: 999px;
-  background: #f3f4f6;
+  background: #EFE7D8;
   color: var(--text-muted);
 }
 
 .dot.reached {
   background: var(--gold-100);
   color: var(--gold-800);
+  border: 1px solid rgba(188, 143, 90, 0.35);
 }
 </style>

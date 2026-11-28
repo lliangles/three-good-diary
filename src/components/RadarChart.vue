@@ -62,11 +62,11 @@ const chartData = computed(() => ({
         props.goodCounts['說好話'] || 0,
         props.goodCounts['存好心'] || 0
       ],
-      backgroundColor: 'rgba(245, 158, 11, 0.25)',
+      backgroundColor: 'rgba(188, 143, 90, 0.24)',
       borderColor: '#9B6B3F',
       borderWidth: 2,
       pointBackgroundColor: ['#4F6B47', '#9B6B3F', '#9C6B6B'],
-      pointBorderColor: '#FFFFFF',
+      pointBorderColor: '#FAF5EC',
       pointRadius: 5
     }
   ]
@@ -87,10 +87,10 @@ const chartOptions = computed(() => {
         beginAtZero: true,
         suggestedMax: maxVal + 1,
         ticks: { stepSize: 1, display: false },
-        grid: { color: 'rgba(180, 83, 9, 0.14)' },
-        angleLines: { color: 'rgba(180, 83, 9, 0.14)' },
+        grid: { color: 'rgba(155, 107, 63, 0.16)' },
+        angleLines: { color: 'rgba(155, 107, 63, 0.16)' },
         pointLabels: {
-          font: { size: 13, weight: 'bold' },
+          font: { size: 13, weight: 'bold', family: "'Noto Serif TC', serif" },
           color: '#4A3A2E'
         }
       }

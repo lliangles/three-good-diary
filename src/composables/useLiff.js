@@ -72,60 +72,60 @@ export function useLiff() {
       ? `https://liff.line.me/${import.meta.env.VITE_LIFF_ID}/friends?invite=${encodeURIComponent(inviteCode)}`
       : `${window.location.origin}/friends?invite=${encodeURIComponent(inviteCode)}`;
     const senderName = state.profile?.displayName || '共好夥伴';
-    const text = `🌱 我正在使用「三好感恩共好日記」每天記錄生活小確幸！\n\n一起成為我的共好夥伴吧（彼此只看三好徽章燈號、不公開私密日記）💛\n🔑 我的 6 碼邀請碼：${inviteCode}\n👉 點此連結一鍵自動綁定：${liffUrl}${normalizedOa ? `\n官方帳號：${normalizedOa}` : ''}`;
+    const text = `我正在使用「三好感恩共好日記」每天記錄生活小確幸。\n\n邀請你一起成為我的共好夥伴（彼此只看三好徽章燈號、不公開私密日記）\n我的 6 碼邀請碼：${inviteCode}\n點此連結一鍵自動綁定：${liffUrl}${normalizedOa ? `\n官方帳號：${normalizedOa}` : ''}`;
 
     if (!state.demoMode && liff.isApiAvailable('shareTargetPicker')) {
       const flexInvite = {
         type: 'flex',
-        altText: `🌱 ${senderName} 邀請你成為「三好感恩共好日記」共好夥伴（邀請碼：${inviteCode}）`,
+        altText: `${senderName} 邀請你成為「三好感恩共好日記」共好夥伴（邀請碼：${inviteCode}）`,
         contents: {
           type: 'bubble',
           size: 'kilo',
-          header: {
-            type: 'box',
-            layout: 'vertical',
-            backgroundColor: '#BC8F5A',
-            paddingAll: '14px',
-            contents: [
-              {
-                type: 'text',
-                text: '🌱 三好感恩共好日記・共好邀請',
-                color: '#FFFFFF',
-                weight: 'bold',
-                size: 'sm'
-              },
-              {
-                type: 'text',
-                text: '私訊安心寫日記・夥伴間僅看三好徽章燈號',
-                color: '#F3E9D7',
-                size: 'xxs',
-                margin: 'xs'
-              }
-            ]
-          },
           body: {
             type: 'box',
             layout: 'vertical',
             backgroundColor: '#FAF5EC',
-            paddingAll: '16px',
+            paddingAll: '20px',
             spacing: 'sm',
             contents: [
               {
                 type: 'text',
-                text: `【${senderName}】邀請你一起每天記錄一件生活小確幸，互相給人歡喜！`,
-                size: 'sm',
-                color: '#3F352C',
-                wrap: true
+                text: '三好感恩共好日記・共好邀請',
+                color: '#9B6B3F',
+                weight: 'bold',
+                size: 'xxs'
+              },
+              {
+                type: 'text',
+                text: `來自〔${senderName}〕的共好邀請`,
+                color: '#4A3A2E',
+                weight: 'bold',
+                size: 'md',
+                margin: 'xs'
+              },
+              {
+                type: 'separator',
+                color: '#E8D4B0',
+                margin: 'md'
+              },
+              {
+                type: 'text',
+                text: '私訊安心寫日記，夥伴間僅看三好徽章燈號。邀請你一起每天記錄一件生活小確幸，互相給人歡喜。',
+                size: 'xs',
+                color: '#4A4238',
+                wrap: true,
+                lineSpacing: '4px',
+                margin: 'md'
               },
               {
                 type: 'box',
                 layout: 'vertical',
-                backgroundColor: '#FFFFFF',
+                backgroundColor: '#FDFBF7',
                 cornerRadius: '10px',
-                paddingAll: '10px',
-                borderColor: '#E8D4B0',
+                paddingAll: '12px',
+                borderColor: '#D4B896',
                 borderWidth: '1px',
-                margin: 'sm',
+                margin: 'md',
                 contents: [
                   {
                     type: 'text',
@@ -150,17 +150,17 @@ export function useLiff() {
           footer: {
             type: 'box',
             layout: 'vertical',
-            paddingAll: '12px',
+            paddingAll: '14px',
             backgroundColor: '#FAF5EC',
             contents: [
               {
                 type: 'button',
                 style: 'primary',
-                color: '#7A9471',
+                color: '#4F6B47',
                 height: 'sm',
                 action: {
                   type: 'uri',
-                  label: '🤝 點此一鍵綁定為共好夥伴',
+                  label: '點此一鍵綁定為共好夥伴',
                   uri: liffUrl
                 }
               }

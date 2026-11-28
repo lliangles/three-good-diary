@@ -257,12 +257,12 @@ async function handleGroupEvent(event) {
   if (event.type === 'join') {
     await replyMessage(replyToken, {
       type: 'text',
-      text: `🌱 大家好！我是「三好感恩共好日記」小幫手！\n\n為了保護隱私，大家只要在【私訊】跟我寫日記，群組裡只會顯示「三好徽章」與「達成率」，絕不公開私密原文。\n\n👉 步驟 1：先加我為好友\n${getOaAddFriendUrl()}\n👉 步驟 2：在群組輸入或點擊下方「加入共好」完成登記\n👉 步驟 3：隨時輸入「今日進度」查看本群組善念進度卡！（評審或單人測試也可點「/群組體驗」一鍵載入虛擬群組夥伴）`,
+      text: `大家好，我是「三好感恩共好日記」小幫手。\n\n為了保護隱私，大家只要在〔私訊〕跟我寫日記，群組裡只會顯示「三好徽章」與「達成率」，絕不公開私密原文。\n\n一、先加我為好友\n${getOaAddFriendUrl()}\n二、在群組輸入或點選下方「加入共好」完成登記\n三、隨時輸入「今日進度」查看本群組善念進度卡（單人測試也可點選「/群組體驗」載入虛擬夥伴）`,
       quickReply: {
         items: [
-          { type: 'action', action: { type: 'message', label: '🤝 加入共好', text: '加入共好' } },
-          { type: 'action', action: { type: 'message', label: '📊 今日進度', text: '今日進度' } },
-          { type: 'action', action: { type: 'message', label: '✨ 群組體驗', text: '/群組體驗' } }
+          { type: 'action', action: { type: 'message', label: '加入共好', text: '加入共好' } },
+          { type: 'action', action: { type: 'message', label: '今日進度', text: '今日進度' } },
+          { type: 'action', action: { type: 'message', label: '群組體驗', text: '/群組體驗' } }
         ]
       }
     });
@@ -275,12 +275,12 @@ async function handleGroupEvent(event) {
   if (['三好', '指令', '幫助', '功能', '/help', 'help'].includes(text.toLowerCase())) {
     await replyMessage(replyToken, {
       type: 'text',
-      text: `🌱 三好共好群組・快捷指令小幫手\n\n・輸入「加入共好」：將自己登記進本群組共好圈（需先加官方帳號好友）\n・輸入「今日進度」：即時查看本群組今日三好徽章與達成率進度卡\n・輸入「/群組體驗」：單人測試或評審驗收時，一鍵載入 2 位虛擬群組夥伴\n\n👇 也可以直接點擊下方快捷按鈕：`,
+      text: `三好共好群組・快捷指令小幫手\n\n・輸入「加入共好」：將自己登記進本群組共好圈（需先加官方帳號好友）\n・輸入「今日進度」：即時查看本群組今日三好徽章與達成率進度卡\n・輸入「/群組體驗」：單人測試或評審驗收時，一鍵載入 2 位虛擬群組夥伴\n\n也可直接點選下方快捷按鈕：`,
       quickReply: {
         items: [
-          { type: 'action', action: { type: 'message', label: '🤝 加入共好', text: '加入共好' } },
-          { type: 'action', action: { type: 'message', label: '📊 今日進度', text: '今日進度' } },
-          { type: 'action', action: { type: 'message', label: '✨ 群組體驗', text: '/群組體驗' } }
+          { type: 'action', action: { type: 'message', label: '加入共好', text: '加入共好' } },
+          { type: 'action', action: { type: 'message', label: '今日進度', text: '今日進度' } },
+          { type: 'action', action: { type: 'message', label: '群組體驗', text: '/群組體驗' } }
         ]
       }
     });
@@ -354,7 +354,7 @@ async function handleGroupEvent(event) {
     await replyMessage(replyToken, [
       {
         type: 'text',
-        text: '✨ 已為本群組載入「晨光夥伴（已點亮做好事）」與「暖陽夥伴（集氣中）」並將您一併加入共好圈！'
+        text: '已為本群組載入「晨光夥伴（已點亮做好事）」與「暖陽夥伴（集氣中）」並將您一併加入共好圈。'
       },
       buildGroupProgressFlex(progress)
     ]);
@@ -369,7 +369,7 @@ async function handleGroupEvent(event) {
     if (!memberProfile) {
       await replyMessage(replyToken, {
         type: 'text',
-        text: `👋 系統目前還讀取不到您的名稱喔！\n請先點擊下方連結將官方帳號加為好友，再回群組輸入一次「加入共好」即可參加：\n${getOaAddFriendUrl()}`
+        text: `系統目前還讀取不到您的名稱。\n請先點選下方連結將官方帳號加為好友，再回群組輸入一次「加入共好」即可參加：\n${getOaAddFriendUrl()}`
       });
       return;
     }
@@ -391,7 +391,7 @@ async function handleGroupEvent(event) {
     await replyMessage(replyToken, [
       {
         type: 'text',
-        text: `🎉 歡迎【${memberProfile.displayName}】加入本群組共好圈！私訊完成今日感恩打卡後，這裡的進度條就會一起點亮喔！`
+        text: `歡迎〔${memberProfile.displayName}〕加入本群組共好圈。私訊完成今日感恩打卡後，這裡的進度條就會一起點亮。`
       },
       buildGroupProgressFlex(progress)
     ]);
@@ -614,8 +614,8 @@ async function handleUserEvent(event) {
         text: '請選「確認儲存」或「修改重寫」。',
         quickReply: {
           items: [
-            { type: 'action', action: { type: 'message', label: '✓ 確認儲存', text: '確認儲存' } },
-            { type: 'action', action: { type: 'message', label: '✎ 修改重寫', text: '修改重寫' } }
+            { type: 'action', action: { type: 'message', label: '確認儲存', text: '確認儲存' } },
+            { type: 'action', action: { type: 'message', label: '修改重寫', text: '修改重寫' } }
           ]
         }
       });
@@ -776,13 +776,13 @@ async function processVoiceCheckin({ user, replyToken, audioBase64, audioMimeTyp
 
   if (finalAnalysis.needs_manual_tag) {
     await replyMessage(replyToken, [
-      { type: 'text', text: `🎙️ 已將你的語音轉成文字：\n「${transcript}」` },
+      { type: 'text', text: `已將你的語音轉成文字：\n「${transcript}」` },
       buildGoodTypePickerMessage()
     ]);
     return;
   }
 
-  const previewText = `🎙️ 已將你的語音轉成文字：\n「${transcript}」\n\n分類是「${finalAnalysis.good_type}」。在存檔之前，今天的心情你覺得幾分？`;
+  const previewText = `已將你的語音轉成文字：\n「${transcript}」\n\n分類是「${finalAnalysis.good_type}」。在存檔之前，今天的心情你覺得幾分？`;
   await replyMessage(replyToken, buildMoodQuickReply(previewText));
 }
 

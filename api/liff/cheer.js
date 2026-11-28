@@ -70,7 +70,7 @@ export default async function handler(req, res) {
       actionType === 'cheer'
         ? {
             type: 'flex',
-            altText: `💛 ${senderName} 送給你一顆「給人歡喜」的愛心！`,
+            altText: `${senderName} 送給你一份「給人歡喜」的溫暖祝福`,
             contents: {
               type: 'bubble',
               size: 'kilo',
@@ -78,38 +78,53 @@ export default async function handler(req, res) {
                 type: 'box',
                 layout: 'vertical',
                 backgroundColor: '#FAF5EC',
-                paddingAll: '18px',
+                paddingAll: '20px',
                 spacing: 'sm',
                 contents: [
                   {
                     type: 'text',
-                    text: '💛 收到一份「給人歡喜」',
-                    weight: 'bold',
-                    size: 'md',
-                    color: '#7A5533'
+                    text: '三好共好・給人歡喜',
+                    size: 'xxs',
+                    color: '#9B6B3F',
+                    weight: 'bold'
                   },
                   {
                     type: 'text',
-                    text: `你的共好夥伴【${senderName}】看見你今天點亮了三好徽章，特地送上一份溫暖掌聲與祝福！`,
+                    text: '收到一份溫暖掌聲',
+                    weight: 'bold',
+                    size: 'md',
+                    color: '#4A3A2E',
+                    margin: 'xs'
+                  },
+                  {
+                    type: 'separator',
+                    color: '#E8D4B0',
+                    margin: 'md'
+                  },
+                  {
+                    type: 'text',
+                    text: `你的共好夥伴〔${senderName}〕看見你今天點亮了三好徽章，特地送上一份溫暖掌聲與祝福。`,
                     size: 'sm',
                     color: '#4A4238',
-                    wrap: true
+                    wrap: true,
+                    margin: 'md'
                   }
                 ]
               },
               footer: {
                 type: 'box',
                 layout: 'vertical',
-                paddingAll: '10px',
+                backgroundColor: '#FAF5EC',
+                paddingAll: '12px',
                 contents: [
                   {
                     type: 'button',
                     style: 'primary',
-                    color: '#BC8F5A',
+                    color: '#9B6B3F',
                     height: 'sm',
                     action: {
                       type: 'uri',
-                      label: '💞 查看共好夥伴動態',
+                      label: '查看共好夥伴動態',
                       uri: getLiffUrl('/friends')
                     }
                   }
@@ -119,46 +134,61 @@ export default async function handler(req, res) {
           }
         : {
             type: 'flex',
-            altText: `🌙 ${senderName} 輕輕拍了拍你，邀請你一起點亮今天的善念！`,
+            altText: `${senderName} 輕輕拍了拍你，邀請你一起點亮今天的善念`,
             contents: {
               type: 'bubble',
               size: 'kilo',
               body: {
                 type: 'box',
                 layout: 'vertical',
-                backgroundColor: '#ECF0E5',
-                paddingAll: '18px',
+                backgroundColor: '#EDF2E7',
+                paddingAll: '20px',
                 spacing: 'sm',
                 contents: [
                   {
                     type: 'text',
-                    text: '🌙 夥伴輕輕拍了拍你',
-                    weight: 'bold',
-                    size: 'md',
-                    color: '#4F6B47'
+                    text: '晚間共好・溫柔提醒',
+                    size: 'xxs',
+                    color: '#4F6B47',
+                    weight: 'bold'
                   },
                   {
                     type: 'text',
-                    text: `【${senderName}】正在等你一起點亮今天的善念喔！花 3 秒記下一件今天的小確幸吧。`,
+                    text: '夥伴輕輕拍了拍你',
+                    weight: 'bold',
+                    size: 'md',
+                    color: '#3F5137',
+                    margin: 'xs'
+                  },
+                  {
+                    type: 'separator',
+                    color: '#C3CFBB',
+                    margin: 'md'
+                  },
+                  {
+                    type: 'text',
+                    text: `〔${senderName}〕正在等你一起點亮今天的善念。花一點時間記下一件今天的小確幸吧。`,
                     size: 'sm',
                     color: '#4A4238',
-                    wrap: true
+                    wrap: true,
+                    margin: 'md'
                   }
                 ]
               },
               footer: {
                 type: 'box',
                 layout: 'vertical',
-                paddingAll: '10px',
+                backgroundColor: '#EDF2E7',
+                paddingAll: '12px',
                 contents: [
                   {
                     type: 'button',
                     style: 'primary',
-                    color: '#7A9471',
+                    color: '#4F6B47',
                     height: 'sm',
                     action: {
                       type: 'uri',
-                      label: '✍️ 立即寫今日感恩',
+                      label: '立即寫今日感恩',
                       uri: getOaMessageUrl('我想寫今天的感恩日記')
                     }
                   }
@@ -172,7 +202,7 @@ export default async function handler(req, res) {
       res.status(200).json({
         ok: true,
         pushDelivered: true,
-        message: actionType === 'cheer' ? '已送出「給人歡喜」暖心通知 💛' : '已輕輕拍拍提醒夥伴 🌙'
+        message: actionType === 'cheer' ? '已送出「給人歡喜」暖心通知' : '已輕輕拍拍提醒夥伴'
       });
       return;
     }
@@ -182,7 +212,7 @@ export default async function handler(req, res) {
       res.status(200).json({
         ok: true,
         pushDelivered: false,
-        message: '已記錄你的心意！（目前 LINE 推播通道暫時受限）'
+        message: '已記錄你的心意（目前 LINE 推播通道暫時受限）'
       });
       return;
     }
@@ -190,7 +220,7 @@ export default async function handler(req, res) {
     res.status(200).json({
       ok: true,
       pushDelivered: true,
-      message: actionType === 'cheer' ? '已送出「給人歡喜」暖心通知 💛' : '已輕輕拍拍提醒夥伴 🌙'
+      message: actionType === 'cheer' ? '已送出「給人歡喜」暖心通知' : '已輕輕拍拍提醒夥伴'
     });
   } catch (err) {
     console.error('/api/liff/cheer error:', err);

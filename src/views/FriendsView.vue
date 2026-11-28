@@ -318,8 +318,8 @@ onMounted(async () => {
 }
 
 .privacy-card {
-  background: linear-gradient(135deg, rgba(236, 253, 245, 0.92) 0%, rgba(255, 255, 255, 0.88) 100%);
-  border-color: rgba(16, 185, 129, 0.25);
+  background: linear-gradient(135deg, rgba(237, 242, 231, 0.94) 0%, rgba(250, 245, 236, 0.9) 100%);
+  border-color: rgba(122, 148, 113, 0.35);
 }
 
 .privacy-head {
@@ -383,7 +383,8 @@ onMounted(async () => {
   padding: 11px 12px;
   border-radius: 12px;
   border: 1px solid var(--border-soft);
-  background: #ffffff;
+  background: #FDFBF7;
+  color: var(--text-main);
   font-size: 14px;
   font-weight: 700;
   text-transform: uppercase;
@@ -410,8 +411,8 @@ onMounted(async () => {
   gap: 10px;
   padding: 12px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.85);
-  border: 1px solid rgba(229, 231, 235, 0.8);
+  background: rgba(253, 250, 243, 0.88);
+  border: 1px solid rgba(188, 143, 90, 0.24);
 }
 
 .friend-left {
@@ -426,14 +427,14 @@ onMounted(async () => {
   height: 44px;
   border-radius: 50%;
   flex-shrink: 0;
-  background: #f3f4f6;
+  background: #EFE7D8;
   color: var(--text-sub);
   font-weight: 800;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border: 2px solid #e5e7eb;
+  border: 2px solid #DFD3BE;
 }
 
 .avatar.lit {

@@ -3,7 +3,9 @@
     <div class="modal-sheet">
       <div class="sheet-head">
         <h3><PhSparkle :size="16" weight="duotone" /> 每週善念摘要圖卡</h3>
-        <button type="button" class="close-btn" aria-label="關閉" @click="emit('close')">✕</button>
+        <button type="button" class="close-btn" aria-label="關閉" @click="emit('close')">
+          <PhX :size="16" weight="bold" />
+        </button>
       </div>
 
       <!-- 供 html2canvas 擷取匯出的專屬圖卡 -->
@@ -57,7 +59,7 @@
       </div>
 
       <div v-if="renderedDataUrl" class="preview-img-box">
-        <p class="long-press-tip">📱 若未自動跳出選單，請<strong>直接長按下方圖片</strong>儲存至手機相簿：</p>
+        <p class="long-press-tip">若未自動跳出選單，請<strong>直接長按下方圖片</strong>儲存至手機相簿：</p>
         <img :src="renderedDataUrl" alt="每週善念摘要圖卡" class="rendered-img" />
       </div>
 
@@ -75,7 +77,7 @@
 import { computed, ref } from 'vue';
 import html2canvas from 'html2canvas';
 import {
-  PhDownloadSimple, PhFlower, PhFlowerLotus, PhHeart, PhSparkle, PhSun
+  PhDownloadSimple, PhFlower, PhFlowerLotus, PhHeart, PhSparkle, PhSun, PhX
 } from '@phosphor-icons/vue';
 
 const props = defineProps({
@@ -181,10 +183,12 @@ async function downloadPng() {
   width: 32px;
   height: 32px;
   border-radius: 999px;
-  border: none;
-  background: #f3f4f6;
+  border: 1px solid rgba(188, 143, 90, 0.25);
+  background: #F0E9DC;
   color: var(--text-sub);
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
 }
 

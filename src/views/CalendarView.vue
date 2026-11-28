@@ -1,7 +1,14 @@
 <template>
   <div class="stack">
-    <!-- Hero：問候 + 連續打卡 + 蓮花階段（一卡搞定） -->
+    <!-- Hero：問候 + 連續打卡 + 水彩葉枝暗紋 -->
     <header class="hero-card glass-card">
+      <svg class="hero-botanical" viewBox="0 0 120 120" aria-hidden="true">
+        <path d="M112 18 Q78 46 48 92 Q28 108 8 114" stroke="#9B6B3F" stroke-width="1.6" fill="none" opacity="0.28" stroke-linecap="round"/>
+        <ellipse cx="96" cy="36" rx="14" ry="6" fill="#D4B896" opacity="0.38" transform="rotate(-28 96 36)"/>
+        <ellipse cx="76" cy="56" rx="16" ry="7" fill="#9BB593" opacity="0.35" transform="rotate(-48 76 56)"/>
+        <ellipse cx="56" cy="76" rx="13" ry="6" fill="#D4A5A5" opacity="0.35" transform="rotate(-58 56 76)"/>
+      </svg>
+
       <div class="hero-head">
         <div>
           <p class="hero-sub">做好事・說好話・存好心</p>
@@ -123,8 +130,21 @@ onMounted(() => {
 }
 
 .hero-card {
-  background: linear-gradient(145deg, rgba(250, 245, 236, 0.96) 0%, rgba(255, 255, 255, 0.88) 100%);
-  padding: 16px 18px;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 65% 55% at 88% 15%, rgba(212, 184, 150, 0.28) 0%, transparent 65%),
+    linear-gradient(145deg, rgba(251, 247, 238, 0.96) 0%, rgba(246, 239, 226, 0.9) 100%);
+  padding: 18px 20px;
+}
+
+.hero-botanical {
+  position: absolute;
+  right: -8px;
+  bottom: -10px;
+  width: 118px;
+  height: 118px;
+  pointer-events: none;
 }
 
 .hero-head {

@@ -283,7 +283,7 @@ export function useApi() {
       });
       return {
         ok: true,
-        message: actionType === 'cheer' ? '已送出「給人歡喜」暖心通知 💛' : '已輕輕拍拍提醒夥伴 🌙'
+        message: actionType === 'cheer' ? '已送出「給人歡喜」暖心通知' : '已輕輕拍拍提醒夥伴'
       };
     }
     return request('/api/liff/cheer', {

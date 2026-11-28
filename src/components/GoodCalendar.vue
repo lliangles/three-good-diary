@@ -141,7 +141,7 @@ function shiftMonth(delta) {
   height: 34px;
   border-radius: 10px;
   border: 1px solid var(--border-soft);
-  background: #ffffff;
+  background: #FAF5EC;
   color: var(--gold-800);
   display: flex;
   align-items: center;
@@ -174,16 +174,16 @@ function shiftMonth(delta) {
 
 .day-cell {
   aspect-ratio: 1 / 1.08;
-  border-radius: 12px;
-  border: 1px solid rgba(229, 231, 235, 0.7);
-  background: rgba(255, 255, 255, 0.7);
+  border-radius: 14px;
+  border: 1px solid rgba(188, 143, 90, 0.18);
+  background: rgba(250, 245, 236, 0.65);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 2px;
   cursor: default;
-  transition: transform 0.12s ease;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
 }
 
 .day-cell.empty {
@@ -193,6 +193,7 @@ function shiftMonth(delta) {
 
 .day-cell.has-entry {
   cursor: pointer;
+  box-shadow: 0 3px 8px -3px rgba(107, 90, 74, 0.18);
 }
 
 .day-cell.has-entry:active {
@@ -200,27 +201,27 @@ function shiftMonth(delta) {
 }
 
 .day-cell.is-today {
-  border: 2px solid var(--gold-500);
+  border: 2px solid var(--gold-600);
 }
 
 .day-cell.stamp-do {
   background: var(--do-good-bg);
-  border-color: rgba(5, 150, 105, 0.35);
+  border-color: rgba(79, 107, 71, 0.35);
 }
 
 .day-cell.stamp-speak {
   background: var(--speak-good-bg);
-  border-color: rgba(217, 119, 6, 0.38);
+  border-color: rgba(155, 107, 63, 0.38);
 }
 
 .day-cell.stamp-think {
   background: var(--think-good-bg);
-  border-color: rgba(219, 39, 119, 0.32);
+  border-color: rgba(156, 107, 107, 0.35);
 }
 
 .day-cell.stamp-daily {
   background: #F3E9D7;
-  border-color: rgba(155, 107, 63, 0.35);
+  border-color: rgba(155, 107, 63, 0.32);
 }
 
 .day-num {
@@ -234,13 +235,35 @@ function shiftMonth(delta) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 18px;
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  border-radius: 50%;
 }
 
-.stamp-do .day-icon { color: var(--do-good); }
-.stamp-speak .day-icon { color: var(--speak-good); }
-.stamp-think .day-icon { color: var(--think-good); }
-.stamp-daily .day-icon { color: #7A5533; }
+.stamp-do .day-icon {
+  color: var(--do-good);
+  background: rgba(122, 148, 113, 0.18);
+  border: 1px dashed rgba(79, 107, 71, 0.45);
+}
+
+.stamp-speak .day-icon {
+  color: var(--speak-good);
+  background: rgba(188, 143, 90, 0.18);
+  border: 1px dashed rgba(155, 107, 63, 0.45);
+}
+
+.stamp-think .day-icon {
+  color: var(--think-good);
+  background: rgba(201, 144, 144, 0.18);
+  border: 1px dashed rgba(156, 107, 107, 0.45);
+}
+
+.stamp-daily .day-icon {
+  color: #7A5533;
+  background: rgba(188, 143, 90, 0.15);
+  border: 1px dashed rgba(122, 85, 51, 0.4);
+}
 
 .cal-hint {
   margin: 12px 0 0;

@@ -14,7 +14,9 @@
             </span>
           </div>
         </div>
-        <button type="button" class="close-btn" aria-label="關閉" @click="emit('close')">✕</button>
+        <button type="button" class="close-btn" aria-label="關閉" @click="emit('close')">
+          <PhX :size="16" weight="bold" />
+        </button>
       </div>
 
       <div class="block private-block">
@@ -44,7 +46,7 @@
 import { computed } from 'vue';
 import {
   PhCalendar, PhFlower, PhHeart, PhLeaf, PhLock, PhScroll, PhSparkle, PhSun,
-  PhSmiley, PhSmileyMeh, PhSmileyNervous, PhSmileySad, PhSmileyWink
+  PhSmiley, PhSmileyMeh, PhSmileyNervous, PhSmileySad, PhSmileyWink, PhX
 } from '@phosphor-icons/vue';
 
 const props = defineProps({
@@ -104,10 +106,12 @@ const goodClass = computed(() => {
   width: 32px;
   height: 32px;
   border-radius: 999px;
-  border: none;
+  border: 1px solid rgba(188, 143, 90, 0.25);
   background: #F0E9DC;
   color: var(--text-sub);
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
 }
 
@@ -133,8 +137,8 @@ const goodClass = computed(() => {
 }
 
 .private-block {
-  background: #F8F5EE;
-  border: 1px solid #e5e7eb;
+  background: #FDFBF7;
+  border: 1px solid #E8D4B0;
 }
 
 .private-block h4 {

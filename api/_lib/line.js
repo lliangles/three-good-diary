@@ -12,10 +12,10 @@ export const DAILY_PROMPTS = [
 ];
 
 export const GOOD_TYPE_META = {
-  做好事: { emoji: '☀️', color: '#4F6B47', bg: '#EDF2E7' },
-  說好話: { emoji: '🌸', color: '#9B6B3F', bg: '#FAF5EC' },
-  存好心: { emoji: '💖', color: '#9C6B6B', bg: '#F6EDE7' },
-  日常紀錄: { emoji: '🍃', color: '#6B5A4A', bg: '#F3E9D7' }
+  做好事: { mark: '〔做好事〕', color: '#4F6B47', bg: '#EDF2E7' },
+  說好話: { mark: '〔說好話〕', color: '#9B6B3F', bg: '#FAF5EC' },
+  存好心: { mark: '〔存好心〕', color: '#9C6B6B', bg: '#F6EDE7' },
+  日常紀錄: { mark: '〔日常紀錄〕', color: '#6B5A4A', bg: '#F3E9D7' }
 };
 
 export function verifyLineSignature(rawBodyBuffer, signatureHeader) {
@@ -215,92 +215,106 @@ export function buildMoodQuickReply(previewText) {
   };
 }
 
-// 顯示預覽卡 + 確認/修改 Quick Reply
+// 顯示預覽卡（日式宣紙詩籤風格） + 確認/修改 Quick Reply
 export function buildDraftPreviewFlex({ analysis, moodScore, mergedText }) {
   const meta = GOOD_TYPE_META[analysis.good_type] || GOOD_TYPE_META['存好心'];
   return [
     {
       type: 'flex',
-      altText: `請確認今天的三好日記預覽｜${analysis.good_type} × ${analysis.four_gives}`,
+      altText: `請確認今天的三好日記預覽｜${analysis.good_type}・${analysis.four_gives}`,
       contents: {
         type: 'bubble',
         size: 'mega',
-        header: {
-          type: 'box',
-          layout: 'vertical',
-          backgroundColor: '#BC8F5A',
-          paddingAll: '16px',
-          contents: [
-            { type: 'text', text: '請確認今天的日記', color: '#FFFFFF', weight: 'bold', size: 'md' },
-            {
-              type: 'text',
-              text: `${analysis.good_type}　${analysis.four_gives}　心情 ${moodScore}/5`,
-              color: '#FFF8E1',
-              size: 'xs',
-              margin: 'xs'
-            }
-          ]
-        },
         body: {
           type: 'box',
           layout: 'vertical',
-          paddingAll: '16px',
+          backgroundColor: '#FAF5EC',
+          paddingAll: '20px',
           spacing: 'md',
           contents: [
             {
               type: 'box',
+              layout: 'horizontal',
+              alignItems: 'center',
+              contents: [
+                {
+                  type: 'text',
+                  text: '今日善念日記・存檔預覽',
+                  color: '#9B6B3F',
+                  weight: 'bold',
+                  size: 'xs',
+                  flex: 1
+                },
+                {
+                  type: 'text',
+                  text: `心情 ${moodScore} / 5`,
+                  color: '#7A6B5A',
+                  size: 'xxs',
+                  align: 'end'
+                }
+              ]
+            },
+            {
+              type: 'text',
+              text: `${analysis.good_type}  ・  ${analysis.four_gives}`,
+              color: meta.color,
+              weight: 'bold',
+              size: 'lg',
+              margin: 'xs'
+            },
+            {
+              type: 'separator',
+              color: '#E8D4B0',
+              margin: 'md'
+            },
+            {
+              type: 'box',
               layout: 'vertical',
-              backgroundColor: '#FAF5EC',
-              cornerRadius: '10px',
-              paddingAll: '12px',
+              backgroundColor: '#FDFBF7',
+              cornerRadius: '12px',
+              paddingAll: '14px',
               borderColor: '#E8D4B0',
               borderWidth: '1px',
+              margin: 'md',
               contents: [
-                { type: 'text', text: '你寫的原文', size: 'xxs', color: '#7A5533', weight: 'bold' },
-                { type: 'text', text: mergedText, size: 'sm', color: '#4A3A2E', wrap: true, margin: 'xs' }
+                { type: 'text', text: '今日紀錄原文', size: 'xxs', color: '#7A5533', weight: 'bold' },
+                { type: 'text', text: mergedText, size: 'sm', color: '#3F352C', wrap: true, margin: 'sm', lineSpacing: '5px' }
               ]
             },
             {
               type: 'box',
               layout: 'vertical',
               backgroundColor: '#EDF2E7',
-              cornerRadius: '10px',
-              paddingAll: '12px',
+              cornerRadius: '12px',
+              paddingAll: '14px',
               borderColor: '#C3CFBB',
               borderWidth: '1px',
               contents: [
-                { type: 'text', text: 'AI 暖心回應', size: 'xxs', color: '#3F5137', weight: 'bold' },
-                { type: 'text', text: analysis.reply, size: 'sm', color: '#3F352C', wrap: true, margin: 'xs' }
+                { type: 'text', text: '暖心回響', size: 'xxs', color: '#3F5137', weight: 'bold' },
+                { type: 'text', text: analysis.reply, size: 'sm', color: '#3F352C', wrap: true, margin: 'sm', lineSpacing: '5px' }
               ]
             },
             {
               type: 'box',
               layout: 'vertical',
-              backgroundColor: '#FFF8E1',
-              cornerRadius: '10px',
-              paddingAll: '12px',
+              backgroundColor: '#F3E9D7',
+              cornerRadius: '12px',
+              paddingAll: '14px',
               borderColor: '#D4B896',
               borderWidth: '1px',
               contents: [
-                { type: 'text', text: '配對法語', size: 'xxs', color: '#7A5533', weight: 'bold' },
-                { type: 'text', text: `「${analysis.matched_quote.text}」`, size: 'sm', color: '#4A3A2E', weight: 'bold', wrap: true, margin: 'xs' },
+                { type: 'text', text: '今日契合法語', size: 'xxs', color: '#7A5533', weight: 'bold' },
+                { type: 'text', text: `「${analysis.matched_quote.text}」`, size: 'sm', color: '#4A3A2E', weight: 'bold', wrap: true, margin: 'sm', lineSpacing: '5px' },
                 { type: 'text', text: `── 摘自 ${analysis.matched_quote.source}`, size: 'xxs', color: '#7A5533', align: 'end', margin: 'xs' }
               ]
-            }
-          ]
-        },
-        footer: {
-          type: 'box',
-          layout: 'vertical',
-          paddingAll: '0px',
-          contents: [
+            },
             {
               type: 'text',
-              text: '確認後此篇日記將鎖定無法再修改',
+              text: '確認儲存後將寫入今日日記',
               size: 'xxs',
-              color: '#7A6B5A',
+              color: '#8C7D6B',
               align: 'center',
-              paddingAll: '8px'
+              margin: 'sm'
             }
           ]
         }
@@ -308,11 +322,11 @@ export function buildDraftPreviewFlex({ analysis, moodScore, mergedText }) {
     },
     {
       type: 'text',
-      text: '要儲存嗎？',
+      text: '請問要確認儲存，或是修改重寫？',
       quickReply: {
         items: [
-          { type: 'action', action: { type: 'message', label: '✓ 確認儲存', text: '確認儲存' } },
-          { type: 'action', action: { type: 'message', label: '✎ 修改重寫', text: '修改重寫' } }
+          { type: 'action', action: { type: 'message', label: '確認儲存', text: '確認儲存' } },
+          { type: 'action', action: { type: 'message', label: '修改重寫', text: '修改重寫' } }
         ]
       }
     }
@@ -321,70 +335,73 @@ export function buildDraftPreviewFlex({ analysis, moodScore, mergedText }) {
 
 export function buildDiaryReplyFlex({ analysis, streakDays, isMilestone }) {
   const meta = GOOD_TYPE_META[analysis.good_type] || GOOD_TYPE_META['存好心'];
+  const headerSub = isMilestone
+    ? `善念里程碑達成  ・  連續 ${streakDays} 天`
+    : `今日三好善念詩籤  ・  連續 ${streakDays} 天`;
   const headerTitle = isMilestone
-    ? `🎉 連續 ${streakDays} 天里程碑解鎖！`
-    : `✨ 今日三好打卡完成（連續 ${streakDays} 天）`;
-  const headerBg = isMilestone ? '#9B6B3F' : '#BC8F5A';
+    ? `連續 ${streakDays} 天善念里程碑解鎖`
+    : `${analysis.good_type}  ・  ${analysis.four_gives}`;
 
   return {
     type: 'flex',
-    altText: `${headerTitle}｜${meta.emoji} ${analysis.good_type} × ${analysis.four_gives}`,
+    altText: `${headerTitle}｜${analysis.good_type}・${analysis.four_gives}`,
     contents: {
       type: 'bubble',
       size: 'mega',
-      header: {
-        type: 'box',
-        layout: 'vertical',
-        backgroundColor: headerBg,
-        paddingAll: '16px',
-        contents: [
-          {
-            type: 'text',
-            text: headerTitle,
-            color: '#FFFFFF',
-            weight: 'bold',
-            size: 'md',
-            wrap: true
-          },
-          {
-            type: 'text',
-            text: `${meta.emoji} ${analysis.good_type}  ・  🌿 ${analysis.four_gives}`,
-            color: '#F3E9D7',
-            size: 'xs',
-            margin: 'xs'
-          }
-        ]
-      },
       body: {
         type: 'box',
         layout: 'vertical',
-        paddingAll: '16px',
+        backgroundColor: '#FAF5EC',
+        paddingAll: '20px',
         spacing: 'md',
         contents: [
+          {
+            type: 'text',
+            text: headerSub,
+            color: '#9B6B3F',
+            weight: 'bold',
+            size: 'xxs'
+          },
+          {
+            type: 'text',
+            text: headerTitle,
+            color: '#4A3A2E',
+            weight: 'bold',
+            size: 'lg',
+            wrap: true,
+            margin: 'xs'
+          },
+          {
+            type: 'separator',
+            color: '#E8D4B0',
+            margin: 'md'
+          },
           {
             type: 'text',
             text: analysis.reply,
             size: 'sm',
             color: '#3F352C',
             wrap: true,
-            lineSpacing: '6px'
+            lineSpacing: '6px',
+            margin: 'md'
           },
           {
             type: 'box',
             layout: 'vertical',
-            backgroundColor: '#FAF5EC',
-            cornerRadius: '10px',
-            paddingAll: '12px',
-            borderColor: '#E8D4B0',
+            backgroundColor: '#FDFBF7',
+            cornerRadius: '12px',
+            paddingAll: '16px',
+            borderColor: '#D4B896',
             borderWidth: '1px',
-            spacing: 'xs',
+            spacing: 'sm',
+            margin: 'md',
             contents: [
               {
                 type: 'text',
-                text: isMilestone ? '🎁 專屬里程碑法語小卡' : '📜 今日契合法語',
-                size: 'xs',
+                text: isMilestone ? '專屬里程碑法語詩籤' : '今日契合法語',
+                size: 'xxs',
                 weight: 'bold',
-                color: '#7A5533'
+                color: '#9B6B3F'
               },
               {
                 type: 'text',
@@ -392,18 +409,20 @@ export function buildDiaryReplyFlex({ analysis, streakDays, isMilestone }) {
                 size: 'sm',
                 weight: 'bold',
                 color: '#4A3A2E',
-                wrap: true
+                wrap: true,
+                lineSpacing: '5px'
               },
               {
                 type: 'text',
                 text: analysis.quote_reflection,
                 size: 'xs',
                 color: '#6B5A4A',
-                wrap: true
+                wrap: true,
+                lineSpacing: '4px'
               },
               {
                 type: 'text',
-                text: `—— 摘自 ${analysis.matched_quote.source}`,
+                text: `── 摘自 ${analysis.matched_quote.source}`,
                 size: 'xxs',
                 color: '#7A5533',
                 align: 'end'
@@ -415,17 +434,18 @@ export function buildDiaryReplyFlex({ analysis, streakDays, isMilestone }) {
       footer: {
         type: 'box',
         layout: 'vertical',
+        backgroundColor: '#FAF5EC',
         spacing: 'sm',
-        paddingAll: '12px',
+        paddingAll: '16px',
         contents: [
           {
             type: 'button',
             style: 'primary',
-            color: '#BC8F5A',
+            color: '#9B6B3F',
             height: 'sm',
             action: {
               type: 'uri',
-              label: '📅 開啟三好成就日曆',
+              label: '開啟三好成就日曆',
               uri: getLiffUrl('')
             }
           },
@@ -435,7 +455,7 @@ export function buildDiaryReplyFlex({ analysis, streakDays, isMilestone }) {
             height: 'sm',
             action: {
               type: 'uri',
-              label: '💞 看看共好夥伴動態',
+              label: '查看共好夥伴動態',
               uri: getLiffUrl('/friends')
             }
           }
@@ -468,7 +488,7 @@ export function buildGroupProgressFlex({ members, checkedCount, totalCount }) {
               },
               {
                 type: 'text',
-                text: m.checked && meta ? `${meta.emoji} ${m.good_type}` : '⏳ 集氣中',
+                text: m.checked && meta ? meta.mark : '集氣中',
                 size: 'sm',
                 color: m.checked && meta ? meta.color : '#A89B86',
                 weight: m.checked ? 'bold' : 'regular',
@@ -481,7 +501,7 @@ export function buildGroupProgressFlex({ members, checkedCount, totalCount }) {
       : [
           {
             type: 'text',
-            text: '目前尚無成員登記，請在群組輸入「加入共好」即可參加！',
+            text: '目前尚無成員登記，請在群組輸入「加入共好」即可參加。',
             size: 'xs',
             color: '#7A6B5A',
             wrap: true
@@ -490,47 +510,47 @@ export function buildGroupProgressFlex({ members, checkedCount, totalCount }) {
 
   return {
     type: 'flex',
-    altText: `🌱 三好共好圈・今日善念進度 ${checkedCount}/${totalCount} (${percent}%)`,
+    altText: `三好共好圈・今日善念進度 ${checkedCount}/${totalCount} (${percent}%)`,
     quickReply: {
       items: [
-        { type: 'action', action: { type: 'message', label: '🤝 加入共好', text: '加入共好' } },
-        { type: 'action', action: { type: 'message', label: '📊 今日進度', text: '今日進度' } },
-        { type: 'action', action: { type: 'message', label: '✨ 群組體驗', text: '/群組體驗' } }
+        { type: 'action', action: { type: 'message', label: '加入共好', text: '加入共好' } },
+        { type: 'action', action: { type: 'message', label: '今日進度', text: '今日進度' } },
+        { type: 'action', action: { type: 'message', label: '群組體驗', text: '/群組體驗' } }
       ]
     },
     contents: {
       type: 'bubble',
       size: 'mega',
-      header: {
-        type: 'box',
-        layout: 'vertical',
-        backgroundColor: '#BC8F5A',
-        paddingAll: '16px',
-        contents: [
-          {
-            type: 'text',
-            text: '🌱 三好共好圈・今日善念進度',
-            color: '#FFFFFF',
-            weight: 'bold',
-            size: 'md'
-          },
-          {
-            type: 'text',
-            text: '私訊安心寫日記・群組僅顯示三好徽章保護隱私',
-            color: '#F3E9D7',
-            size: 'xxs',
-            margin: 'xs'
-          }
-        ]
-      },
       body: {
         type: 'box',
         layout: 'vertical',
-        paddingAll: '18px',
+        backgroundColor: '#FAF5EC',
+        paddingAll: '20px',
         contents: [
+          {
+            type: 'text',
+            text: '私訊安心寫日記  ・  群組僅顯示三好徽章保護隱私',
+            color: '#9B6B3F',
+            weight: 'bold',
+            size: 'xxs'
+          },
+          {
+            type: 'text',
+            text: '三好共好圈・今日善念進度',
+            color: '#4A3A2E',
+            weight: 'bold',
+            size: 'lg',
+            margin: 'xs'
+          },
+          {
+            type: 'separator',
+            color: '#E8D4B0',
+            margin: 'md'
+          },
           {
             type: 'box',
             layout: 'baseline',
+            margin: 'md',
             contents: [
               {
                 type: 'text',
@@ -553,7 +573,7 @@ export function buildGroupProgressFlex({ members, checkedCount, totalCount }) {
           {
             type: 'box',
             layout: 'vertical',
-            backgroundColor: '#D8CEBE',
+            backgroundColor: '#E5DCCB',
             height: '8px',
             cornerRadius: '4px',
             margin: 'md',
@@ -561,7 +581,7 @@ export function buildGroupProgressFlex({ members, checkedCount, totalCount }) {
               {
                 type: 'box',
                 layout: 'vertical',
-                backgroundColor: percent > 0 ? '#7A9471' : '#D8CEBE',
+                backgroundColor: percent > 0 ? '#7A9471' : '#E5DCCB',
                 height: '8px',
                 width: percent > 0 ? barWidth : '4%',
                 cornerRadius: '4px',
@@ -571,13 +591,14 @@ export function buildGroupProgressFlex({ members, checkedCount, totalCount }) {
           },
           {
             type: 'separator',
+            color: '#E8D4B0',
             margin: 'lg'
           },
           {
             type: 'text',
             text: '夥伴今日善念動態',
             size: 'xs',
-            color: '#A89B86',
+            color: '#8C7D6B',
             margin: 'lg',
             weight: 'bold'
           },
@@ -593,17 +614,18 @@ export function buildGroupProgressFlex({ members, checkedCount, totalCount }) {
       footer: {
         type: 'box',
         layout: 'vertical',
+        backgroundColor: '#FAF5EC',
         spacing: 'sm',
-        paddingAll: '12px',
+        paddingAll: '16px',
         contents: [
           {
             type: 'button',
             style: 'primary',
-            color: '#BC8F5A',
+            color: '#9B6B3F',
             height: 'sm',
             action: {
               type: 'uri',
-              label: '✍️ 前往私訊寫今日感恩',
+              label: '前往私訊寫今日感恩',
               uri: getOaMessageUrl('我想寫今天的感恩日記')
             }
           },
@@ -613,7 +635,7 @@ export function buildGroupProgressFlex({ members, checkedCount, totalCount }) {
             height: 'sm',
             action: {
               type: 'uri',
-              label: '📅 開啟三好成就日曆',
+              label: '開啟三好成就日曆',
               uri: getLiffUrl('')
             }
           }
