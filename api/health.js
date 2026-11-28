@@ -2,6 +2,7 @@
 // 用法：GET https://<Vercel網域>/api/health
 // 不會暴露任何金鑰內容；僅回傳 boolean 與 metadata（如 Supabase latency、資料表存在性）。
 
+import { getGeminiModel } from './_lib/gemini.js';
 import { getSupabase } from './_lib/supabase.js';
 import { getTaipeiToday } from './_lib/time.js';
 import { getQuotes } from './_lib/quotes.js';
@@ -41,7 +42,7 @@ async function pingSupabase() {
 async function pingGemini() {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return { ok: false, reason: 'missing GEMINI_API_KEY' };
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const model = getGeminiModel();
   const start = Date.now();
   try {
     // 以 models.get 驗證 key 有效與否，不耗 token 配額

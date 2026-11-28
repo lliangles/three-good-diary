@@ -1,5 +1,6 @@
-import { analyzeDiaryEntry } from './_lib/gemini.js';
+import { analyzeDiaryEntry, GUIDE_REPLY, meaningfulLength, triageMessage } from './_lib/gemini.js';
 import {
+  buildChatReply,
   buildDailyPromptMessage,
   buildDiaryReplyFlex,
   buildDraftAckMessage,
@@ -257,12 +258,11 @@ async function handleGroupEvent(event) {
   if (event.type === 'join') {
     await replyMessage(replyToken, {
       type: 'text',
-      text: `大家好，我是「三好感恩共好日記」小幫手。\n\n為了保護隱私，大家只要在〔私訊〕跟我寫日記，群組裡只會顯示「三好徽章」與「達成率」，絕不公開私密原文。\n\n一、先加我為好友\n${getOaAddFriendUrl()}\n二、在群組輸入或點選下方「加入共好」完成登記\n三、隨時輸入「今日進度」查看本群組善念進度卡（單人測試也可點選「/群組體驗」載入虛擬夥伴）`,
+      text: `大家好，我是「三好感恩共好日記」小幫手。\n\n為了保護隱私，大家只要在〔私訊〕跟我寫日記，群組裡只會顯示「三好徽章」與「達成率」，絕不公開私密原文。\n\n一、先加我為好友\n${getOaAddFriendUrl()}\n二、在群組輸入或點選下方「加入共好」完成登記\n三、隨時輸入「今日進度」查看本群組善念進度卡`,
       quickReply: {
         items: [
           { type: 'action', action: { type: 'message', label: '加入共好', text: '加入共好' } },
-          { type: 'action', action: { type: 'message', label: '今日進度', text: '今日進度' } },
-          { type: 'action', action: { type: 'message', label: '群組體驗', text: '/群組體驗' } }
+          { type: 'action', action: { type: 'message', label: '今日進度', text: '今日進度' } }
         ]
       }
     });
@@ -275,12 +275,11 @@ async function handleGroupEvent(event) {
   if (['三好', '指令', '幫助', '功能', '/help', 'help'].includes(text.toLowerCase())) {
     await replyMessage(replyToken, {
       type: 'text',
-      text: `三好共好群組・快捷指令小幫手\n\n・輸入「加入共好」：將自己登記進本群組共好圈（需先加官方帳號好友）\n・輸入「今日進度」：即時查看本群組今日三好徽章與達成率進度卡\n・輸入「/群組體驗」：單人測試或評審驗收時，一鍵載入 2 位虛擬群組夥伴\n\n也可直接點選下方快捷按鈕：`,
+      text: `三好共好群組・快捷指令小幫手\n\n・輸入「加入共好」：將自己登記進本群組共好圈（需先加官方帳號好友）\n・輸入「今日進度」：即時查看本群組今日三好徽章與達成率進度卡\n\n也可直接點選下方快捷按鈕：`,
       quickReply: {
         items: [
           { type: 'action', action: { type: 'message', label: '加入共好', text: '加入共好' } },
-          { type: 'action', action: { type: 'message', label: '今日進度', text: '今日進度' } },
-          { type: 'action', action: { type: 'message', label: '群組體驗', text: '/群組體驗' } }
+          { type: 'action', action: { type: 'message', label: '今日進度', text: '今日進度' } }
         ]
       }
     });
@@ -541,6 +540,19 @@ async function handleUserEvent(event) {
         await replyMessage(replyToken, buildMoodQuickReply(previewText));
         return;
       }
+      if (START_DRAFT_WORDS.has(text)) {
+        await replyMessage(replyToken, buildDailyPromptMessage());
+        return;
+      }
+      // 草稿還沒有任何內容時，先分辨是不是閒聊／亂打，避免一開始就全部記下
+      if (!user.draft_segments?.length) {
+        const triage = await triageMessage(text);
+        // 使用者已主動開始寫日記，AI 無法判斷時一律記下，不漏掉內容
+        if (!triage.isDiary && !triage.aiUnavailable) {
+          await replyMessage(replyToken, buildChatReply(triage.reply));
+          return;
+        }
+      }
       // 一般內容：加入草稿片段
       const segments = await appendSegment(user, text);
       await replyMessage(replyToken, buildDraftAckMessage(segments.length));
@@ -629,6 +641,17 @@ async function handleUserEvent(event) {
         await replyMessage(replyToken, buildDailyPromptMessage());
         return;
       }
+      // 沒有草稿時打出的操作指令：直接提示，不當成日記內容
+      if (FINISH_WORDS.has(text) || CANCEL_WORDS.has(text) || CONFIRM_WORDS.has(text) || REWRITE_WORDS.has(text)) {
+        await replyMessage(replyToken, buildChatReply(GUIDE_REPLY));
+        return;
+      }
+      // 閒聊、提問或亂打只做簡短回應，不建立草稿
+      const triage = await triageMessage(text);
+      if (!triage.isDiary) {
+        await replyMessage(replyToken, buildChatReply(triage.reply));
+        return;
+      }
       // 使用者直接傳一句感恩，自動進入草稿模式並記下第一段
       await enterDrafting(userId, text);
       await replyMessage(replyToken, {
@@ -683,11 +706,6 @@ async function appendSegment(user, text) {
   return segments;
 }
 
-// 算「有意義字元數」：去掉空白、標點、數字等，避免 "。。。。。。" 被當成 6 字
-function meaningfulLength(s) {
-  return (s || '').replace(/[\s\p{P}\p{S}0-9]/gu, '').length;
-}
-
 async function finishDraft(userId, segments) {
   const merged = segments.join('\n').trim();
   if (!merged) return { empty: true };
@@ -718,7 +736,8 @@ async function saveConfirmedDiary(user) {
   const { error: upsertErr } = await supabase.from('diaries').upsert({
     line_user_id: user.line_user_id,
     entry_date: todayStr,
-    content: analysis.transcript || merged || '感恩日記',
+    // 以使用者在預覽卡確認過的原文為準
+    content: merged || analysis.transcript || '感恩日記',
     ai_reply: analysis.reply,
     good_type: analysis.good_type,
     four_gives: analysis.four_gives,
@@ -744,6 +763,13 @@ async function saveConfirmedDiary(user) {
 // 語音輸入：轉錄並完成 AI 分析後，放入草稿狀態機讓使用者自選心情（或補選三好）並預覽確認後才存檔
 async function processVoiceCheckin({ user, replyToken, audioBase64, audioMimeType }) {
   const analysis = await analyzeDiaryEntry({ text: '', audioBase64, audioMimeType });
+  if (analysis.transcriptFailed) {
+    await replyMessage(replyToken, {
+      type: 'text',
+      text: '抱歉，這段語音暫時辨識不了（尚未記錄）。請稍後再錄一次，或直接打字給我。'
+    });
+    return;
+  }
   const transcript = (analysis.transcript || '').trim();
 
   if (meaningfulLength(transcript) < 6) {
