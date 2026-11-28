@@ -11,17 +11,19 @@
       <!-- 使用者看到的就是實際會儲存的那張圖片 -->
       <template v-if="renderedDataUrl">
         <img :src="renderedDataUrl" :alt="imageAlt" class="rendered-img" />
-        <p class="long-press-tip">手機可<strong>長按圖片</strong>儲存至相簿</p>
+        <p class="long-press-tip">手機<strong>長按圖片</strong>、電腦按右鍵即可儲存</p>
       </template>
       <div v-else class="img-placeholder" role="status">
         {{ rendering ? '正在產生圖卡…' : '圖卡產生失敗，請按下方按鈕再試一次' }}
       </div>
 
-      <div class="actions">
-        <button type="button" class="btn btn-primary" :disabled="rendering" @click="onAction">
+      <!-- 儲存按鈕只在能分享或下載的裝置顯示；其他情況使用者長按圖片即可 -->
+      <div v-if="!rendering && (!renderedDataUrl || saveMethod)" class="actions">
+        <button v-if="renderedDataUrl" type="button" class="btn btn-primary" @click="saveImage">
           <PhDownloadSimple :size="18" weight="bold" />
-          <span>{{ buttonLabel }}</span>
+          <span>{{ saveMethod === 'share' ? '儲存／分享圖卡' : '下載圖卡' }}</span>
         </button>
+        <button v-else type="button" class="btn btn-primary" @click="renderCard">重新產生圖卡</button>
       </div>
     </div>
 
@@ -98,7 +100,11 @@ const emit = defineEmits(['close', 'notify']);
 const cardRef = ref(null);
 const rendering = ref(true);
 const renderedDataUrl = ref('');
+// 'share'：叫出系統分享選單；'download'：電腦直接下載；''：不顯示按鈕
+const saveMethod = ref('');
 let imageFile = null;
+// 手機與 LINE 內建瀏覽器的檔案下載不可靠，只有電腦瀏覽器使用下載
+const isMobile = /Line\/|iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
 
 const weekGoodCounts = computed(() => {
   const counts = { 做好事: 0, 說好話: 0, 存好心: 0 };
@@ -120,11 +126,6 @@ const featuredQuote = computed(() => {
 const imageAlt = computed(() => {
   const { startDate, endDate, count } = props.weeklySummary;
   return `每週善念摘要圖卡：${startDate} 至 ${endDate}，本週打卡 ${count} 天，連續善念 ${props.streakDays} 天。法語：${featuredQuote.value.text}`;
-});
-
-const buttonLabel = computed(() => {
-  if (rendering.value) return '正在產生圖卡…';
-  return renderedDataUrl.value ? '儲存／分享圖卡' : '重新產生圖卡';
 });
 
 // 繪圖前先載入圖卡用到的字型，避免畫成替代字型
@@ -150,11 +151,13 @@ async function renderCard() {
       backgroundColor: null,
       useCORS: true
     });
+    // 檔案需事先備好，點擊按鈕後才能立刻叫出分享選單（iOS 等待過久會拒絕開啟）
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
     if (blob && typeof File !== 'undefined') {
       const fileName = `三好善念週回顧_${props.weeklySummary.endDate}.png`;
       imageFile = new File([blob], fileName, { type: 'image/png' });
     }
+    saveMethod.value = detectSaveMethod();
     renderedDataUrl.value = canvas.toDataURL('image/png');
   } catch (err) {
     if (!cardRef.value) return;
@@ -165,42 +168,42 @@ async function renderCard() {
   }
 }
 
-async function shareImage() {
-  // 1. 手機端（iOS / Android LIFF WebView）優先呼叫原生 Web Share API (支援直接「儲存影像」至手機相簿)
-  //    圖片已事先產生好，點擊後可立刻呼叫，避免 iOS 因等待過久而拒絕開啟選單
-  if (imageFile && navigator.canShare?.({ files: [imageFile] })) {
-    try {
-      await navigator.share({
-        files: [imageFile],
-        title: '三好感恩共好日記・每週善念摘要'
-      });
-      emit('notify', '已開啟手機儲存／分享選單（點「儲存影像」即可存入相簿）');
-      return;
-    } catch (shareErr) {
-      if (shareErr?.name === 'AbortError') {
-        emit('notify', '也可直接長按圖片儲存至相簿');
-        return;
-      }
-    }
-  }
+function detectSaveMethod() {
+  if (!imageFile) return '';
+  if (navigator.canShare?.({ files: [imageFile] })) return 'share';
+  return isMobile ? '' : 'download';
+}
 
-  // 2. 電腦瀏覽器下載檔案；手機若不支援 File Share 則引導長按圖片
-  const isMobileLine = /Line\//i.test(navigator.userAgent || '') || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
-  if (!isMobileLine && imageFile) {
-    const link = document.createElement('a');
-    link.download = imageFile.name;
-    link.href = renderedDataUrl.value;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    emit('notify', '已下載每週善念摘要圖卡');
-  } else {
-    emit('notify', '請長按圖片選擇「儲存圖片」存入手機相簿');
+async function saveImage() {
+  if (saveMethod.value === 'download') {
+    downloadImage();
+    return;
+  }
+  try {
+    await navigator.share({ files: [imageFile], title: '三好感恩共好日記・每週善念摘要' });
+    emit('notify', '已開啟手機儲存／分享選單（點「儲存影像」即可存入相簿）');
+  } catch (shareErr) {
+    if (shareErr?.name === 'AbortError') return; // 使用者自己關閉選單
+    console.warn('share error:', shareErr);
+    // 裝置回報支援、實際卻叫不出選單：電腦改用下載，手機收起按鈕
+    if (isMobile) {
+      saveMethod.value = '';
+      emit('notify', '這台裝置無法開啟分享選單，請長按圖片儲存');
+    } else {
+      saveMethod.value = 'download';
+      downloadImage();
+    }
   }
 }
 
-function onAction() {
-  return renderedDataUrl.value ? shareImage() : renderCard();
+function downloadImage() {
+  const link = document.createElement('a');
+  link.download = imageFile.name;
+  link.href = renderedDataUrl.value;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  emit('notify', '已下載每週善念摘要圖卡');
 }
 
 onMounted(renderCard);
