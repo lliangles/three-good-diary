@@ -455,13 +455,16 @@ async function handleUserEvent(event) {
       || text === '體驗模式' || text === '評審體驗') {
     await seedJudgeDemoData(userId, profile);
     await resetDraft(userId);
-    await replyMessage(replyToken, [
-      {
-        type: 'text',
-        text: '已為您載入過去 6 天的模擬三好打卡資料（目前連續 6 天），並綁定 1 位虛擬共好夥伴「晨光夥伴」（另可輸入邀請碼 DEMO88 測試新增第 2 位夥伴「暖陽夥伴」）。\n\n現在只要直接輸入一句今天的感恩、分段也可以，最後打「完成」就能立刻體驗：\n1. 第 7 天「含苞待放」里程碑法語卡解鎖\n2. 打開 LIFF 檢視完整三好月曆、雷達圖與共好夥伴送暖'
-      },
-      buildDailyPromptMessage()
-    ]);
+    await replyMessage(replyToken, {
+      type: 'text',
+      text: '已經幫你載入過去 6 天的體驗資料（目前連續 6 天），並綁定虛擬夥伴「晨光夥伴」（也可在共好夥伴頁輸入邀請碼 DEMO88 測試新增「暖陽夥伴」）。\n\n你可以直接點下方選單看「三好日曆」與「共好夥伴」，想接著體驗第 7 天里程碑解鎖時再點「寫日記」開始就可以囉。',
+      quickReply: {
+        items: [
+          { type: 'action', action: { type: 'message', label: '寫日記', text: '寫日記' } },
+          { type: 'action', action: { type: 'message', label: '功能說明', text: '功能說明' } }
+        ]
+      }
+    });
     return;
   }
 
