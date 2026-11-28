@@ -19,6 +19,7 @@ import {
 } from './_lib/line.js';
 import { ensureUser, getSupabase } from './_lib/supabase.js';
 import { calculateNextStreak, getTaipeiDateOffset, getTaipeiToday } from './_lib/time.js';
+import { formatReminderWindow } from '../shared/reminder.js';
 
 const FINISH_WORDS = new Set(['完成', '/完成', 'done', 'DONE', '整理', '結束']);
 const CANCEL_WORDS = new Set(['取消', '/取消', 'cancel', '不要了', '重來']);
@@ -482,7 +483,7 @@ async function handleUserEvent(event) {
     await getSupabase().from('users')
       .update({ reminder_enabled: false, updated_at: new Date().toISOString() })
       .eq('line_user_id', userId);
-    await replyMessage(replyToken, { type: 'text', text: '好喔，已經幫你把每晚的提醒關掉了。之後想重開隨時傳「開啟提醒」就行。' });
+    await replyMessage(replyToken, { type: 'text', text: '好喔，已經幫你把每天的提醒關掉了。之後想重開，傳「開啟提醒」或到「三好日曆」的提醒按鈕打開就行。' });
     return;
   }
 
@@ -490,7 +491,10 @@ async function handleUserEvent(event) {
     await getSupabase().from('users')
       .update({ reminder_enabled: true, updated_at: new Date().toISOString() })
       .eq('line_user_id', userId);
-    await replyMessage(replyToken, { type: 'text', text: '好喔，已經幫你打開提醒了，每天晚上 8 點會提醒你來記一下今天的事。' });
+    await replyMessage(replyToken, {
+      type: 'text',
+      text: `好喔，已經幫你打開提醒了，每天 ${formatReminderWindow(user.reminder_hour)} 之間會提醒你來記一下今天的事。想換時段可以到「三好日曆」的提醒按鈕調整：\n${getLiffUrl('/')}`
+    });
     return;
   }
 

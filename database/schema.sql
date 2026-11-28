@@ -14,6 +14,8 @@ CREATE TABLE IF NOT EXISTS public.users (
   streak_days INTEGER NOT NULL DEFAULT 0 CHECK (streak_days >= 0),
   last_checkin_date DATE,
   reminder_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  reminder_hour SMALLINT NOT NULL DEFAULT 20 CHECK (reminder_hour BETWEEN 6 AND 23),
+  last_reminded_date DATE NOT NULL DEFAULT DATE '1970-01-01',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

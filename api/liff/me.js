@@ -92,6 +92,7 @@ export default async function handler(req, res) {
         last_checkin_date: user.last_checkin_date,
         checked_in_today: user.last_checkin_date === todayStr,
         reminder_enabled: user.reminder_enabled,
+        reminder_hour: user.reminder_hour,
         lotus: getLotusStage(user.streak_days)
       },
       stats: {

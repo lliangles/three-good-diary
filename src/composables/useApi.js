@@ -1,3 +1,4 @@
+import { formatReminderWindow } from '../../shared/reminder.js';
 import { useLiff } from './useLiff.js';
 
 function getTaipeiDateStr(daysDelta = 0) {
@@ -8,6 +9,8 @@ function getTaipeiDateStr(daysDelta = 0) {
   const d = String(shifted.getUTCDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
 }
+
+let demoReminderCache = { reminder_enabled: true, reminder_hour: 20 };
 
 function buildDemoMePayload(monthParam) {
   const today = getTaipeiDateStr(0);
@@ -127,7 +130,7 @@ function buildDemoMePayload(monthParam) {
       streak_days: 7,
       last_checkin_date: today,
       checked_in_today: true,
-      reminder_enabled: true,
+      ...demoReminderCache,
       lotus: {
         stage: 3,
         name: '含苞待放',
@@ -223,6 +226,23 @@ export function useApi() {
     return request(`/api/liff/me${query}`);
   }
 
+  async function updateReminder(settings) {
+    if (liffState.demoMode) {
+      demoReminderCache = { ...demoReminderCache, ...settings };
+      return {
+        ok: true,
+        ...demoReminderCache,
+        message: demoReminderCache.reminder_enabled
+          ? `設定好了，提醒時段是每天 ${formatReminderWindow(demoReminderCache.reminder_hour)}`
+          : '已關閉每日提醒'
+      };
+    }
+    return request('/api/liff/settings', {
+      method: 'PATCH',
+      body: JSON.stringify(settings)
+    });
+  }
+
   async function fetchFriends() {
     if (liffState.demoMode) {
       return {
@@ -294,6 +314,7 @@ export function useApi() {
 
   return {
     fetchMe,
+    updateReminder,
     fetchFriends,
     bindFriend,
     unbindFriend,

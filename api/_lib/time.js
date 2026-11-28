@@ -27,6 +27,14 @@ export function getTaipeiHour(baseDate = new Date()) {
   return getTaipeiNow(baseDate).getUTCHours();
 }
 
+// Vercel Cron 會帶 x-vercel-cron-schedule（UTC cron 字串）。用它推算這次是哪個時段，
+// 避免接近整點才觸發、冷啟動跨過整點時算成下一個小時；手動呼叫則以現在時間為準
+export function getReminderRunHour(cronSchedule, baseDate = new Date()) {
+  const utcHour = /^\d+ (\d+) /.exec(cronSchedule || '')?.[1];
+  if (utcHour === undefined) return getTaipeiHour(baseDate);
+  return (Number(utcHour) + 8) % 24;
+}
+
 export function calculateNextStreak(lastCheckinDate, currentStreak, todayStr) {
   if (!lastCheckinDate) return 1;
   if (lastCheckinDate === todayStr) return Math.max(1, currentStreak || 1);

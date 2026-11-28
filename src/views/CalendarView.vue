@@ -14,15 +14,27 @@
           <p class="hero-sub">做好事・說好話・存好心</p>
           <h1 class="hero-title">{{ greeting }}，{{ data?.user?.display_name || '共好夥伴' }}</h1>
         </div>
-        <button
-          type="button"
-          class="weekly-chip"
-          @click="showWeeklyModal = true"
-          aria-label="週回顧圖卡"
-        >
-          <PhSparkle :size="14" weight="fill" />
-          <span>週回顧</span>
-        </button>
+        <div class="hero-actions">
+          <button
+            type="button"
+            class="hero-chip"
+            @click="showWeeklyModal = true"
+            aria-label="週回顧圖卡"
+          >
+            <PhSparkle :size="14" weight="fill" />
+            <span>週回顧</span>
+          </button>
+          <button
+            v-if="data"
+            type="button"
+            class="hero-chip"
+            @click="showReminderModal = true"
+            aria-label="每日提醒設定"
+          >
+            <component :is="data.user.reminder_enabled ? PhBell : PhBellSlash" :size="14" weight="fill" />
+            <span>{{ reminderLabel }}</span>
+          </button>
+        </div>
       </div>
 
       <div v-if="data" class="hero-streak">
@@ -76,16 +88,26 @@
       @close="showWeeklyModal = false"
       @notify="emit('notify', $event)"
     />
+
+    <ReminderModal
+      v-if="showReminderModal && data"
+      :reminder-enabled="data.user.reminder_enabled"
+      :reminder-hour="data.user.reminder_hour"
+      @close="showReminderModal = false"
+      @saved="Object.assign(data.user, $event)"
+      @notify="emit('notify', $event)"
+    />
   </div>
 </template>
 
 <script setup>
 import { computed, onMounted, ref } from 'vue';
-import { PhCheckCircle, PhPlant, PhSparkle } from '@phosphor-icons/vue';
+import { PhBell, PhBellSlash, PhCheckCircle, PhPlant, PhSparkle } from '@phosphor-icons/vue';
 import DiaryModal from '../components/DiaryModal.vue';
 import GoodCalendar from '../components/GoodCalendar.vue';
 import LotusGrowth from '../components/LotusGrowth.vue';
 import RadarChart from '../components/RadarChart.vue';
+import ReminderModal from '../components/ReminderModal.vue';
 import WeeklyCardModal from '../components/WeeklyCardModal.vue';
 import { useApi } from '../composables/useApi.js';
 
@@ -97,6 +119,13 @@ const loading = ref(true);
 const errorMsg = ref('');
 const selectedDiary = ref(null);
 const showWeeklyModal = ref(false);
+const showReminderModal = ref(false);
+
+const reminderLabel = computed(() => {
+  const user = data.value?.user;
+  if (!user?.reminder_enabled) return '提醒已關';
+  return `提醒 ${user.reminder_hour ?? 20} 點`;
+});
 
 const greeting = computed(() => {
   const h = new Date().getHours();
@@ -170,9 +199,18 @@ onMounted(() => {
   line-height: 1.3;
 }
 
-.weekly-chip {
+.hero-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.hero-chip {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
   padding: 6px 11px;
   border-radius: 999px;
@@ -183,10 +221,9 @@ onMounted(() => {
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
-  flex-shrink: 0;
 }
 
-.weekly-chip:active {
+.hero-chip:active {
   transform: scale(0.96);
 }
 
