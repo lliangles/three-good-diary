@@ -100,7 +100,7 @@
       <path d="M15 5 L15 -4 M30 10 L30 1"/>
     </g>
     <text x="86" y="59" font-size="25" font-weight="900" fill="#4A3A2E">加入官方帳號</text>
-    <text x="30" y="114" font-size="16" fill="#4A4238">掃 QR 或搜尋 @676smbnl 加入，</text>
+    <text x="30" y="114" font-size="16" fill="#4A4238">掃 QR 或搜尋官方帳號加入，</text>
     <text x="30" y="141" font-size="16" fill="#4A4238">隨時問「功能說明」就能輕鬆上手。</text>
     <g transform="translate(30 168)">
       <rect width="400" height="54" rx="12" fill="#F6EDE7" stroke="#D4A5A5" stroke-width="1"/>
