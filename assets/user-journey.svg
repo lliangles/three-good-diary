@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   三好感恩共好日記｜使用者旅程圖（1600×900）
-  將於作品說明書第 2、6 節使用
-  故事：從加入官方帳號 → 第 1 天打卡 → 第 7 天里程碑 → 共好夥伴送暖 → 群組彙整
+  供作品說明書第 2、5 節使用｜零 Emoji、呈現「三好 × 雙層四給」與最新實作
 -->
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900"
-     font-family="PingFang TC, Noto Sans TC, Microsoft JhengHei, sans-serif">
+     font-family="'Noto Sans TC', 'Microsoft JhengHei', PingFang TC, sans-serif">
   <defs>
     <linearGradient id="uj-bg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FAF5EC"/>
@@ -26,128 +25,146 @@
     <marker id="uj-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
       <path d="M0 0 L10 5 L0 10 Z" fill="#9B6B3F"/>
     </marker>
+    <marker id="uj-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#7A9471"/>
+    </marker>
   </defs>
 
   <rect width="1600" height="900" fill="url(#uj-bg)"/>
 
-  <text x="800" y="52" text-anchor="middle" font-size="34" font-weight="900" fill="#4A3A2E">使用者旅程｜從首次加入到 14 天蓮花綻放</text>
-  <text x="800" y="84" text-anchor="middle" font-size="18" fill="#6B5A4A">無需註冊、無需 App、全程在 LINE 完成｜AI 暖心陪伴 + 視覺化成就感</text>
+  <text x="800" y="50" text-anchor="middle" font-size="33" font-weight="900" fill="#4A3A2E">使用者旅程｜三好四給從第一天到 14 天蓮花綻放</text>
+  <text x="800" y="84" text-anchor="middle" font-size="17" fill="#6B5A4A">免註冊、免 App、全程在 LINE 完成｜系統對使用者實踐四給 × 引導同儕彼此共好</text>
 
   <!-- 中央時間軸 -->
-  <line x1="130" y1="470" x2="1470" y2="470" stroke="#E8D4B0" stroke-width="10" stroke-linecap="round"/>
-  <line x1="130" y1="470" x2="1470" y2="470" stroke="#9B6B3F" stroke-width="2" stroke-dasharray="12 8"/>
+  <line x1="150" y1="455" x2="1450" y2="455" stroke="#E8D4B0" stroke-width="10" stroke-linecap="round"/>
+  <line x1="150" y1="455" x2="1450" y2="455" stroke="#9B6B3F" stroke-width="2" stroke-dasharray="12 8"/>
 
-  <!-- 節點 1：首次加入 -->
-  <g transform="translate(130 470)">
-    <circle r="36" fill="url(#uj-cta)" stroke="#FFFFFF" stroke-width="6"/>
-    <text y="12" text-anchor="middle" font-size="28" fill="#FFFFFF">🤝</text>
+  <!-- 節點 1：首次加入（給人方便） -->
+  <g transform="translate(170 455)">
+    <circle r="32" fill="url(#uj-cta)" stroke="#FFFFFF" stroke-width="5"/>
+    <text y="10" text-anchor="middle" font-size="24" font-weight="900" fill="#FFFFFF">1</text>
   </g>
-  <g transform="translate(60 160)">
-    <rect width="260" height="200" rx="18" fill="url(#uj-step)" stroke="#BC8F5A" stroke-width="1.5"/>
-    <text x="130" y="36" text-anchor="middle" font-size="16" font-weight="900" fill="#4A3A2E">Step 1｜加入官方帳號</text>
-    <text x="130" y="68" text-anchor="middle" font-size="13" fill="#4A4238">掃 QR 或搜尋官方帳號</text>
-    <text x="130" y="88" text-anchor="middle" font-size="13" fill="#4A4238">0 安裝・0 註冊門檻</text>
-    <line x1="24" y1="104" x2="236" y2="104" stroke="#E8D4B0"/>
-    <text x="130" y="130" text-anchor="middle" font-size="13" font-weight="700" fill="#3F5137">AI 自動歡迎卡</text>
-    <text x="130" y="150" text-anchor="middle" font-size="12" fill="#7A6B5A">「🌸 歡迎來到三好善念空間」</text>
-    <text x="130" y="170" text-anchor="middle" font-size="12" fill="#7A6B5A">提示 /demo 評審指令</text>
-    <text x="130" y="190" text-anchor="middle" font-size="12" fill="#7A5533">暖心提問 + 3 組 Quick Reply</text>
+  <g transform="translate(40 130)">
+    <rect width="276" height="232" rx="18" fill="url(#uj-step)" stroke="#BC8F5A" stroke-width="1.5"/>
+    <rect x="64" y="14" width="148" height="24" rx="12" fill="#F3E9D7"/>
+    <text x="138" y="30" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7A5533">四給・給人方便</text>
+    <text x="138" y="62" text-anchor="middle" font-size="16" font-weight="900" fill="#4A3A2E">Step 1｜加入官方帳號</text>
+    <text x="138" y="90" text-anchor="middle" font-size="12.5" fill="#4A4238">掃 QR 或搜尋 @676smbnl</text>
+    <text x="138" y="110" text-anchor="middle" font-size="12.5" fill="#4A4238">0 安裝・0 註冊門檻</text>
+    <line x1="22" y1="126" x2="254" y2="126" stroke="#E8D4B0"/>
+    <text x="138" y="150" text-anchor="middle" font-size="13" font-weight="700" fill="#3F5137">AI 意圖分流與引導</text>
+    <text x="138" y="172" text-anchor="middle" font-size="12" fill="#7A6B5A">隨時問「功能說明」即可上手</text>
+    <text x="138" y="192" text-anchor="middle" font-size="12" fill="#7A6B5A">打招呼或閒聊不誤建草稿</text>
+    <text x="138" y="214" text-anchor="middle" font-size="12" fill="#7A5533">內建 /demo 30 秒評審模式</text>
   </g>
-  <line x1="190" y1="360" x2="190" y2="430" stroke="#9B6B3F" stroke-width="2" marker-end="url(#uj-arrow)"/>
+  <line x1="170" y1="362" x2="170" y2="417" stroke="#9B6B3F" stroke-width="2" marker-end="url(#uj-arrow)"/>
 
-  <!-- 節點 2：Day 1 打卡 -->
-  <g transform="translate(400 470)">
-    <circle r="36" fill="url(#uj-cta)" stroke="#FFFFFF" stroke-width="6"/>
-    <text y="12" text-anchor="middle" font-size="28" fill="#FFFFFF">✍️</text>
+  <!-- 節點 2：無壓力寫日記（給人信心） -->
+  <g transform="translate(422 455)">
+    <circle r="32" fill="url(#uj-cta)" stroke="#FFFFFF" stroke-width="5"/>
+    <text y="10" text-anchor="middle" font-size="24" font-weight="900" fill="#FFFFFF">2</text>
   </g>
-  <g transform="translate(330 540)">
-    <rect width="260" height="230" rx="18" fill="url(#uj-step)" stroke="#BC8F5A" stroke-width="1.5"/>
-    <text x="130" y="36" text-anchor="middle" font-size="16" font-weight="900" fill="#4A3A2E">Step 2｜寫今日感恩</text>
-    <text x="130" y="68" text-anchor="middle" font-size="13" fill="#4A4238">文字 / 語音 / Quick Reply</text>
-    <text x="130" y="88" text-anchor="middle" font-size="13" fill="#4A4238">3 秒就能完成一次打卡</text>
-    <line x1="24" y1="104" x2="236" y2="104" stroke="#E8D4B0"/>
-    <text x="130" y="130" text-anchor="middle" font-size="13" font-weight="700" fill="#3F5A8C">Gemini 2.5 Flash</text>
-    <text x="130" y="150" text-anchor="middle" font-size="12" fill="#7A6B5A">分類：做好事 / 說好話 / 存好心</text>
-    <text x="130" y="170" text-anchor="middle" font-size="12" fill="#7A6B5A">標註：四給（信心・歡喜・希望・方便）</text>
-    <text x="130" y="192" text-anchor="middle" font-size="13" font-weight="700" fill="#3F5137">AI 暖心回應 + 法語配對</text>
-    <text x="130" y="212" text-anchor="middle" font-size="12" fill="#6B5A4A">《佛光菜根譚》契合心境的一句話</text>
+  <g transform="translate(284 522)">
+    <rect width="276" height="252" rx="18" fill="url(#uj-step)" stroke="#BC8F5A" stroke-width="1.5"/>
+    <rect x="64" y="14" width="148" height="24" rx="12" fill="#EDF0F5"/>
+    <text x="138" y="30" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3F5A8C">四給・給人信心</text>
+    <text x="138" y="62" text-anchor="middle" font-size="16" font-weight="900" fill="#4A3A2E">Step 2｜無壓力記日常</text>
+    <text x="138" y="90" text-anchor="middle" font-size="12.5" fill="#4A4238">分段打字／語音混用 → 完成</text>
+    <text x="138" y="110" text-anchor="middle" font-size="12.5" fill="#4A4238">自選 1–5 心情・預覽確認每日一篇</text>
+    <line x1="22" y1="126" x2="254" y2="126" stroke="#E8D4B0"/>
+    <text x="138" y="150" text-anchor="middle" font-size="12.5" font-weight="700" fill="#3F5A8C">Gemini 3.5 Flash-Lite（自動備援）</text>
+    <text x="138" y="172" text-anchor="middle" font-size="12" fill="#7A6B5A">判斷三好與四給・不硬貼標籤</text>
+    <text x="138" y="192" text-anchor="middle" font-size="12" fill="#7A6B5A">單純記小事可選「日常紀錄」</text>
+    <text x="138" y="216" text-anchor="middle" font-size="12.5" font-weight="700" fill="#3F5137">暖心回覆＋40 句《佛光菜根譚》</text>
+    <text x="138" y="236" text-anchor="middle" font-size="11.5" fill="#6B5A4A">封閉語料查表・杜絕法語幻覺</text>
   </g>
+  <line x1="422" y1="522" x2="422" y2="493" stroke="#9B6B3F" stroke-width="2" marker-end="url(#uj-arrow)"/>
 
-  <!-- 節點 3：Day 2-6 累積 -->
-  <g transform="translate(680 470)">
-    <circle r="36" fill="#7A9471" stroke="#FFFFFF" stroke-width="6"/>
-    <text y="12" text-anchor="middle" font-size="28" fill="#FFFFFF">📅</text>
+  <!-- 節點 3：Day 2-6 累積（給人希望） -->
+  <g transform="translate(674 455)">
+    <circle r="32" fill="#7A9471" stroke="#FFFFFF" stroke-width="5"/>
+    <text y="10" text-anchor="middle" font-size="24" font-weight="900" fill="#FFFFFF">3</text>
   </g>
-  <g transform="translate(610 160)">
-    <rect width="260" height="200" rx="18" fill="url(#uj-step)" stroke="#7A9471" stroke-width="1.5"/>
-    <text x="130" y="36" text-anchor="middle" font-size="16" font-weight="900" fill="#3F5137">Step 3｜Day 2–6 累積</text>
-    <text x="130" y="68" text-anchor="middle" font-size="13" fill="#4A4238">每晚 20:00 暖心提醒推播</text>
-    <text x="130" y="88" text-anchor="middle" font-size="13" fill="#4A4238">LIFF 月曆蓋三好印章</text>
-    <line x1="24" y1="104" x2="236" y2="104" stroke="#C3CFBB"/>
-    <text x="130" y="130" text-anchor="middle" font-size="13" font-weight="700" fill="#3F5137">蓮花階段：🌱 → 🌿</text>
-    <text x="130" y="150" text-anchor="middle" font-size="12" fill="#7A6B5A">Day 3 嫩葉發芽解鎖</text>
-    <text x="130" y="170" text-anchor="middle" font-size="12" fill="#7A6B5A">雷達圖可視化三好平衡</text>
-    <text x="130" y="190" text-anchor="middle" font-size="12" fill="#6B5A4A">每週善念圖卡可下載分享</text>
+  <g transform="translate(536 130)">
+    <rect width="276" height="232" rx="18" fill="url(#uj-step)" stroke="#7A9471" stroke-width="1.5"/>
+    <rect x="64" y="14" width="148" height="24" rx="12" fill="#EDF2E7"/>
+    <text x="138" y="30" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3F5137">四給・給人希望</text>
+    <text x="138" y="62" text-anchor="middle" font-size="16" font-weight="900" fill="#3F5137">Step 3｜Day 2–6 累積</text>
+    <text x="138" y="90" text-anchor="middle" font-size="12.5" fill="#4A4238">LIFF 自訂 6–23 點提醒時段</text>
+    <text x="138" y="110" text-anchor="middle" font-size="12.5" fill="#4A4238">一天最多一次・當天寫過不打擾</text>
+    <line x1="22" y1="126" x2="254" y2="126" stroke="#C3CFBB"/>
+    <text x="138" y="150" text-anchor="middle" font-size="13" font-weight="700" fill="#3F5137">蓮花成長：種子 → 嫩葉發芽</text>
+    <text x="138" y="172" text-anchor="middle" font-size="12" fill="#7A6B5A">三好＋日常圓形朱印月曆私密回顧</text>
+    <text x="138" y="192" text-anchor="middle" font-size="12" fill="#7A6B5A">Chart.js 三好屬性平衡雷達圖</text>
+    <text x="138" y="214" text-anchor="middle" font-size="12" fill="#6B5A4A">水彩週摘要圖卡（跨裝置相容存圖）</text>
   </g>
-  <line x1="740" y1="360" x2="740" y2="430" stroke="#7A9471" stroke-width="2" marker-end="url(#uj-arrow)"/>
+  <line x1="674" y1="362" x2="674" y2="417" stroke="#7A9471" stroke-width="2" marker-end="url(#uj-arrow-green)"/>
 
-  <!-- 節點 4：Day 7 里程碑 -->
-  <g transform="translate(960 470)">
-    <circle r="40" fill="url(#uj-milestone)" stroke="#FFFFFF" stroke-width="6"/>
-    <text y="12" text-anchor="middle" font-size="30" fill="#FFFFFF">🎉</text>
+  <!-- 節點 4：Day 7 里程碑（給人歡喜） -->
+  <g transform="translate(926 455)">
+    <circle r="36" fill="url(#uj-milestone)" stroke="#FFFFFF" stroke-width="5"/>
+    <text y="11" text-anchor="middle" font-size="26" font-weight="900" fill="#FFFFFF">4</text>
   </g>
-  <g transform="translate(890 540)">
-    <rect width="260" height="230" rx="18" fill="#F6EDE7" stroke="#9C6B6B" stroke-width="2"/>
-    <text x="130" y="36" text-anchor="middle" font-size="16" font-weight="900" fill="#7A4A4A">Step 4｜Day 7 里程碑</text>
-    <text x="130" y="68" text-anchor="middle" font-size="13" fill="#4A4238">連續 7 天｜🪷 含苞待放</text>
-    <text x="130" y="88" text-anchor="middle" font-size="13" fill="#4A4238">專屬里程碑法語卡解鎖</text>
-    <line x1="24" y1="104" x2="236" y2="104" stroke="#D4A5A5"/>
-    <text x="130" y="130" text-anchor="middle" font-size="13" font-weight="700" fill="#7A4A4A">LINE Flex Message 慶祝卡</text>
-    <text x="130" y="150" text-anchor="middle" font-size="12" fill="#7A6B5A">金橘漸層 + 下一里程碑預告</text>
-    <text x="130" y="170" text-anchor="middle" font-size="12" fill="#7A6B5A">Day 14 綻放 / Day 30 圓滿</text>
-    <text x="130" y="192" text-anchor="middle" font-size="13" font-weight="700" fill="#3F5137">習慣化設計（Fogg 行為模型）</text>
-    <text x="130" y="212" text-anchor="middle" font-size="12" fill="#6B5A4A">短迴路快速正回饋培養自發行為</text>
+  <g transform="translate(788 522)">
+    <rect width="276" height="252" rx="18" fill="#F6EDE7" stroke="#9C6B6B" stroke-width="2"/>
+    <rect x="64" y="14" width="148" height="24" rx="12" fill="#FFFFFF"/>
+    <text x="138" y="30" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7A4A4A">四給・給人歡喜</text>
+    <text x="138" y="62" text-anchor="middle" font-size="16" font-weight="900" fill="#7A4A4A">Step 4｜Day 7 里程碑</text>
+    <text x="138" y="90" text-anchor="middle" font-size="12.5" fill="#4A4238">連續 7 天・蓮花「含苞待放」</text>
+    <text x="138" y="110" text-anchor="middle" font-size="12.5" fill="#4A4238">解鎖專屬里程碑法語詩籤</text>
+    <line x1="22" y1="126" x2="254" y2="126" stroke="#D4A5A5"/>
+    <text x="138" y="150" text-anchor="middle" font-size="13" font-weight="700" fill="#7A4A4A">日式宣紙質感 Flex 詩籤卡</text>
+    <text x="138" y="172" text-anchor="middle" font-size="12" fill="#7A6B5A">全系統零 Emoji・沉靜閱讀體驗</text>
+    <text x="138" y="192" text-anchor="middle" font-size="12" fill="#7A6B5A">階段目標：Day 3 / 7 / 14 / 30</text>
+    <text x="138" y="216" text-anchor="middle" font-size="12.5" font-weight="700" fill="#3F5137">看得見累積・自然養成微習慣</text>
+    <text x="138" y="236" text-anchor="middle" font-size="11.5" fill="#6B5A4A">讓佛法智慧輕鬆融入每天生活</text>
   </g>
+  <line x1="926" y1="522" x2="926" y2="497" stroke="#9C6B6B" stroke-width="2" marker-end="url(#uj-arrow)"/>
 
-  <!-- 節點 5：共好夥伴 -->
-  <g transform="translate(1240 470)">
-    <circle r="36" fill="url(#uj-cta)" stroke="#FFFFFF" stroke-width="6"/>
-    <text y="12" text-anchor="middle" font-size="28" fill="#FFFFFF">💞</text>
+  <!-- 節點 5：共好夥伴（同儕互給四給） -->
+  <g transform="translate(1178 455)">
+    <circle r="32" fill="url(#uj-cta)" stroke="#FFFFFF" stroke-width="5"/>
+    <text y="10" text-anchor="middle" font-size="24" font-weight="900" fill="#FFFFFF">5</text>
   </g>
-  <g transform="translate(1170 160)">
-    <rect width="260" height="200" rx="18" fill="url(#uj-step)" stroke="#BC8F5A" stroke-width="1.5"/>
-    <text x="130" y="36" text-anchor="middle" font-size="16" font-weight="900" fill="#4A3A2E">Step 5｜共好夥伴機制</text>
-    <text x="130" y="68" text-anchor="middle" font-size="13" fill="#4A4238">分享 6 碼邀請碼綁定摯友</text>
-    <text x="130" y="88" text-anchor="middle" font-size="13" fill="#4A4238">雙方只見「今日三好燈號」</text>
-    <line x1="24" y1="104" x2="236" y2="104" stroke="#E8D4B0"/>
-    <text x="130" y="130" text-anchor="middle" font-size="13" font-weight="700" fill="#3F5137">一鍵「給人歡喜」</text>
-    <text x="130" y="150" text-anchor="middle" font-size="12" fill="#7A6B5A">看見朋友完成三好便送出掌聲</text>
-    <text x="130" y="170" text-anchor="middle" font-size="13" font-weight="700" fill="#7A4A4A">20:00 後「輕輕拍拍」</text>
-    <text x="130" y="190" text-anchor="middle" font-size="12" fill="#7A6B5A">溫柔提醒未打卡夥伴</text>
+  <g transform="translate(1040 130)">
+    <rect width="276" height="232" rx="18" fill="url(#uj-step)" stroke="#BC8F5A" stroke-width="1.5"/>
+    <rect x="48" y="14" width="180" height="24" rx="12" fill="#F6EDE7"/>
+    <text x="138" y="30" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7A4A4A">同儕互給・給人歡喜</text>
+    <text x="138" y="62" text-anchor="middle" font-size="16" font-weight="900" fill="#4A3A2E">Step 5｜共好夥伴陪伴</text>
+    <text x="138" y="90" text-anchor="middle" font-size="12.5" fill="#4A4238">6 碼邀請碼／Flex 卡一鍵自動綁定</text>
+    <text x="138" y="110" text-anchor="middle" font-size="12.5" fill="#4A4238">雙方只見今日燈號與徽章</text>
+    <line x1="22" y1="126" x2="254" y2="126" stroke="#E8D4B0"/>
+    <text x="138" y="150" text-anchor="middle" font-size="13" font-weight="700" fill="#3F5137">一鍵送出「給人歡喜」祝福卡</text>
+    <text x="138" y="170" text-anchor="middle" font-size="12" fill="#7A6B5A">看見朋友點亮立即傳遞掌聲</text>
+    <text x="138" y="194" text-anchor="middle" font-size="13" font-weight="700" fill="#7A4A4A">20:00 後「輕輕拍拍」</text>
+    <text x="138" y="214" text-anchor="middle" font-size="12" fill="#7A6B5A">每對日限 1 次・溫暖陪伴不打擾</text>
   </g>
-  <line x1="1300" y1="360" x2="1300" y2="430" stroke="#9B6B3F" stroke-width="2" marker-end="url(#uj-arrow)"/>
+  <line x1="1178" y1="362" x2="1178" y2="417" stroke="#9B6B3F" stroke-width="2" marker-end="url(#uj-arrow)"/>
 
-  <!-- 節點 6：群組彙整 -->
-  <g transform="translate(1470 470)">
-    <circle r="36" fill="url(#uj-cta)" stroke="#FFFFFF" stroke-width="6"/>
-    <text y="12" text-anchor="middle" font-size="28" fill="#FFFFFF">👥</text>
+  <!-- 節點 6：群組共好 -->
+  <g transform="translate(1426 455)">
+    <circle r="32" fill="url(#uj-cta)" stroke="#FFFFFF" stroke-width="5"/>
+    <text y="10" text-anchor="middle" font-size="24" font-weight="900" fill="#FFFFFF">6</text>
   </g>
-  <g transform="translate(1340 540)">
-    <rect width="260" height="230" rx="18" fill="url(#uj-step)" stroke="#BC8F5A" stroke-width="1.5"/>
-    <text x="130" y="36" text-anchor="middle" font-size="16" font-weight="900" fill="#4A3A2E">Step 6｜群組共好</text>
-    <text x="130" y="68" text-anchor="middle" font-size="13" fill="#4A4238">「加入共好」登記群組成員</text>
-    <text x="130" y="88" text-anchor="middle" font-size="13" fill="#4A4238">「今日進度」即時進度卡</text>
-    <line x1="24" y1="104" x2="236" y2="104" stroke="#E8D4B0"/>
-    <text x="130" y="130" text-anchor="middle" font-size="13" font-weight="700" fill="#9C4040">隱私第一原則</text>
-    <text x="130" y="150" text-anchor="middle" font-size="12" fill="#7A6B5A">群組僅顯示「X / Y 人已點亮」</text>
-    <text x="130" y="170" text-anchor="middle" font-size="12" fill="#7A6B5A">三好徽章・絕不顯示日記原文</text>
-    <text x="130" y="192" text-anchor="middle" font-size="13" font-weight="700" fill="#3F5137">活躍群組晚間 21:00 彙整</text>
-    <text x="130" y="212" text-anchor="middle" font-size="12" fill="#6B5A4A">節流 75% 以上 LINE Push 配額</text>
+  <g transform="translate(1284 522)">
+    <rect width="276" height="252" rx="18" fill="url(#uj-step)" stroke="#BC8F5A" stroke-width="1.5"/>
+    <rect x="48" y="14" width="180" height="24" rx="12" fill="#EDF2E7"/>
+    <text x="138" y="30" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3F5137">群體共好・正向循環</text>
+    <text x="138" y="62" text-anchor="middle" font-size="16" font-weight="900" fill="#4A3A2E">Step 6｜群組共好進度</text>
+    <text x="138" y="90" text-anchor="middle" font-size="12.5" fill="#4A4238">支援群組與多人聊天室</text>
+    <text x="138" y="110" text-anchor="middle" font-size="12.5" fill="#4A4238">「加入共好」「今日進度」即時查</text>
+    <line x1="22" y1="126" x2="254" y2="126" stroke="#E8D4B0"/>
+    <text x="138" y="150" text-anchor="middle" font-size="13" font-weight="700" fill="#9C4040">隱私第一原則</text>
+    <text x="138" y="172" text-anchor="middle" font-size="12" fill="#7A6B5A">僅顯示達成率與三好徽章</text>
+    <text x="138" y="192" text-anchor="middle" font-size="12" fill="#7A6B5A">絕不公開原文・一鍵跳私訊書寫</text>
+    <text x="138" y="216" text-anchor="middle" font-size="12.5" font-weight="700" fill="#3F5137">晚間 21:00 活躍群組彙整</text>
+    <text x="138" y="236" text-anchor="middle" font-size="11.5" fill="#6B5A4A">節省 75% 以上 LINE Push 配額</text>
   </g>
+  <line x1="1426" y1="522" x2="1426" y2="493" stroke="#9B6B3F" stroke-width="2" marker-end="url(#uj-arrow)"/>
 
   <!-- 底部總結 -->
-  <rect x="80" y="810" width="1440" height="60" rx="30" fill="url(#uj-cta)" opacity="0.95"/>
-  <text x="800" y="848" text-anchor="middle" font-size="18" font-weight="900" fill="#FFFFFF">
-    🪷 14 天蓮花綻放｜30 天善念圓滿｜三好從一句話開始，共好從一份歡喜延續
+  <rect x="60" y="814" width="1480" height="58" rx="29" fill="url(#uj-cta)" opacity="0.96"/>
+  <text x="800" y="850" text-anchor="middle" font-size="18" font-weight="900" fill="#FFFFFF" letter-spacing="1.5">
+    做好事・說好話・存好心　｜　給人信心・給人歡喜・給人希望・給人方便　｜　無壓力把佛法智慧融入日常
   </text>
 </svg>

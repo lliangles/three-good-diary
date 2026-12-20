@@ -1,7 +1,80 @@
 # 三好感恩共好日記（Three-Good Diary）
 
-> **2026 佛光大學「三好 AI 創新應用競賽」｜大專組・B 類（AI 數位應用實作類）**  
-> 一款運行於 LINE 官方帳號與 LIFF 的零門檻、隱私友善 AI 善念微日記，結合 Gemini 結構化語意分析、《佛光菜根譚》法語配對、視覺化三好成就月曆與雙軌社群共好機制。
+一款運行於 **LINE 官方帳號** 與 **LIFF** 的零門檻、隱私友善 AI 善念微日記。  
+結合 **Google Gemini** 結構化語意分析與語音理解、《佛光菜根譚》／〈三好歌〉法語配對、視覺化三好成就月曆，以及不暴露日記原文的雙軌社群共好機制。
+
+> 本專案原為 2026 佛光大學「三好 AI 創新應用競賽」大專組參賽作品，現整理開源供參考與自架使用。
+
+---
+
+## 核心特色
+
+- **零門檻文字／語音打卡**：直接在 LINE 私訊傳送文字或語音，支援分段草稿輸入、心情自選與預覽確認，每天只要 30 秒即可完成紀錄。
+- **AI 結構化語意分析與法語配對**：透過 Gemini Structured JSON Output 自動辨識「做好事、說好話、存好心」（或日常紀錄），並從 40 句精選法語庫配對情境法語。
+- **視覺化成長回饋（LIFF）**：內建三好成就月曆、4 階蓮花成長視覺、三好雷達圖，並支援一鍵匯出每週感恩回顧圖卡。
+- **隱私友善的雙軌共好機制**：
+  - **個人共好夥伴**：透過邀請碼互加夥伴，API 層嚴格隔離日記原文，僅顯示今日完成燈號，並支援一鍵「給人歡喜」與晚間「輕輕拍拍」。
+  - **群組共好圈**：支援 LINE 群組／多人聊天室共好打卡與動態進度條 Flex Message 卡片。
+- **個人化每日提醒**：可在 LIFF 介面或私訊中開關每日提醒並自訂提醒時段（6–23 點，預設 20 點）。
+
+---
+
+## 操作流程與系統架構
+
+### 使用者指南
+
+![使用者指南](assets/user-guide-wide.png)
+
+### 使用者旅程
+
+![使用者旅程](assets/user-journey.png)
+
+### 系統架構
+
+```mermaid
+flowchart TB
+    subgraph Client["使用者端（LINE）"]
+        Chat["LINE 官方帳號<br/>私訊文字／語音打卡、群組共好"]
+        LIFF["LINE LIFF Web App<br/>Vue 3 + Vite（月曆／蓮花／雷達圖／共好夥伴）"]
+    end
+
+    subgraph Vercel["Vercel Serverless & Cron"]
+        Webhook["/api/webhook<br/>狀態機、語音分流、Flex 卡片"]
+        LiffAPI["/api/liff/*<br/>me / friends / cheer / settings"]
+        Cron["/api/cron/*<br/>個人化每日提醒 & 晚間群組彙整"]
+        Quotes[("data/quotes.json<br/>40 句精選法語語料")]
+    end
+
+    subgraph External["外部與雲端服務"]
+        LINE["LINE Messaging API<br/>Reply / Push / Rich Menu"]
+        Gemini["Google Gemini API<br/>語意分類、語音轉錄、法語配對"]
+        Supabase[("Supabase PostgreSQL<br/>5 張資料表 + RLS")]
+    end
+
+    Chat <-->|"Webhook / Flex Message"| LINE
+    LINE <-->|"POST /api/webhook"| Webhook
+    LIFF <-->|"LINE ID Token 驗證"| LiffAPI
+
+    Webhook -->|"文字／語音分析"| Gemini
+    Webhook -->|"法語配對"| Quotes
+    Webhook <-->|"讀寫日記與草稿"| Supabase
+
+    LiffAPI <-->|"查詢統計與夥伴燈號"| Supabase
+    Cron -->|"查詢排程與活躍群組"| Supabase
+    Cron -->|"Push 推播"| LINE
+```
+
+---
+
+## 技術棧
+
+| 層級 | 技術 |
+| --- | --- |
+| **前端（LIFF Web App）** | Vue 3、Vite、Vue Router、Chart.js、html2canvas、LINE LIFF SDK v2 |
+| **後端與排程** | Vercel Serverless Functions（Node.js ESM）、Vercel Cron Jobs |
+| **資料庫** | Supabase PostgreSQL（含 Row Level Security） |
+| **AI 服務** | Google Gemini API（Structured JSON Output + 語音多模態分析） |
+| **對話介面** | LINE Messaging API（Webhook、Flex Message、Rich Menu） |
 
 ---
 
@@ -9,94 +82,82 @@
 
 ```text
 Three-Good Diary/
-├── 執行架構與報名文件/       # 官方簡章、說明書/切結書原檔、架構書與繳交檢核清單
-├── database/schema.sql       # Supabase PostgreSQL 5 張資料表與 RLS 建表腳本
-├── data/quotes.json          # 40 句星雲大師《佛光菜根譚》精選法語與情境標籤庫
 ├── api/                      # Vercel Serverless Functions 後端
-│   ├── webhook.js            # LINE Messaging Webhook（私訊/語音打卡、/demo、群組進度卡）
-│   ├── liff/me.js            # 個人三好月曆、雷達圖、蓮花階段與週回顧資料
-│   ├── liff/friends.js       # 共好夥伴邀請碼綁定與隱私燈號查詢（API 層隔離日記原文）
-│   ├── liff/cheer.js         # 一鍵「給人歡喜」與晚間「輕輕拍拍」（每日節流控管）
-│   ├── liff/settings.js      # 每日提醒開關與時段設定
-│   └── cron/                 # 依各人所選時段提問（預設 20 點）與 21:00 活躍群組彙整推播
-└── src/                      # Vue 3 + Vite + LINE LIFF SDK v2 前端網頁
+│   ├── _lib/                 # LINE、Gemini、Supabase、Auth 與時間工具模組
+│   ├── webhook.js            # LINE Messaging Webhook（私訊／語音打卡、/demo、群組進度卡）
+│   ├── health.js             # 部署後環境與服務健康檢查端點
+│   ├── liff/                 # LIFF 前端專用 API（me、friends、cheer、settings）
+│   └── cron/                 # 個人化每日提醒推播與晚間活躍群組彙整推播
+├── assets/                   # 架構圖、操作指南、Rich Menu 與品牌視覺素材（SVG／PNG）
+├── data/quotes.json          # 40 句精選法語與情境標籤庫
+├── database/                 # Supabase PostgreSQL 建表腳本與 Migration SQL
+├── scripts/                  # Rich Menu 產生／部署、本機測試資料與 Webhook 重播腳本
+├── shared/                   # 前後端共用設定與工具
+└── src/                      # Vue 3 + Vite + LINE LIFF 前端程式碼
 ```
 
 ---
 
-## 快速啟動與部署步驟
+## 快速啟動與部署
 
-### 步驟 1：本機預覽（免申請金鑰即可先看介面）
+### 1. 本機預覽（免申請金鑰即可瀏覽介面）
 
 ```bash
 npm install
 npm run dev
 ```
 
-開啟 `http://localhost:5173/?demo=1`（或在 `.env` 設 `VITE_DEMO_MODE=true`），即可在一般瀏覽器體驗完整匿名預覽資料（三好月曆、4 階蓮花、雷達圖、每週圖卡下載、共好夥伴送暖）。
+開啟 `http://localhost:5173/?demo=1`（或在 `.env` 設 `VITE_DEMO_MODE=true`），即可在瀏覽器體驗完整匿名範例資料（三好月曆、4 階蓮花、雷達圖、每週圖卡下載、共好夥伴送暖）。
 
-**（選用）同時啟動後端 Serverless 以驗證真實資料流**：另開一個終端機執行 `npm run dev:api`（底層呼叫 `vercel dev --listen 3000`，需先 `npm i -g vercel` 與 `.env.local` 備妥 Supabase／Gemini 金鑰）。此時 Vite dev server 會自動將 `/api/*` 代理到後端，可直接驗證真實 API 回應。若需塞入測試資料：`npm run seed:local` 會在 Supabase 寫入 2 位匿名 DEMO 使用者與 6 天感恩日記（`line_user_id` 開頭為 `U_DEMO_`，可重複執行）。
+> **提示**：LIFF 介面以手機版 LINE WebView 寬度設計，在瀏覽器建議使用行動裝置模擬檢視以獲得最佳排版效果。
 
-### 步驟 2：建立 Supabase 資料庫
+若要在本機同步測試後端 Serverless API：另開終端機執行 `npm run dev:api`（需安裝 Vercel CLI 並在 `.env.local` 填好金鑰），Vite 會自動將 `/api/*` 代理至後端；執行 `npm run seed:local` 可寫入 2 位匿名測試使用者與 6 天範例日記。
 
-1. 前往 [Supabase](https://supabase.com/) 建立免費專案。
-2. 開啟 **SQL Editor → New query**，完整貼上並執行 `database/schema.sql`。
-   * 既有資料庫升級：部署新版程式前，先執行 `database/migration-reminder-hour.sql`（新增提醒時段欄位）。
-3. 至 **Project Settings → API** 記下 `Project URL`（`SUPABASE_URL`）與 `service_role` 金鑰（`SUPABASE_SERVICE_ROLE_KEY`）。
+### 2. 建立 Supabase 資料庫
 
-### 步驟 3：申請 Google Gemini API Key
+1. 前往 [Supabase](https://supabase.com/) 建立專案。
+2. 於 **SQL Editor → New query** 貼上並執行 [`database/schema.sql`](database/schema.sql)（若為舊版資料庫升級，請依需求執行 `database/migration-*.sql`）。
+3. 至 **Project Settings → API** 取得 `Project URL`（`SUPABASE_URL`）與 `service_role` 金鑰（`SUPABASE_SERVICE_ROLE_KEY`）。
 
-1. 前往 [Google AI Studio](https://aistudio.google.com/apikey) 建立免費 API Key（`GEMINI_API_KEY`）。
-2. 預設使用 `gemini-3.5-flash-lite`（支援 Structured JSON Output 與語音打卡多模態分析），呼叫失敗時自動改試備援模型。
+### 3. 申請 Google Gemini API Key
 
-### 步驟 4：建立 LINE 官方帳號與 LIFF App
+1. 前往 [Google AI Studio](https://aistudio.google.com/apikey) 建立 API Key（`GEMINI_API_KEY`）。
+2. 專案預設使用輕量多模態模型（支援 Structured JSON Output 與語音分析），失敗時會自動切換備援模型。
 
-1. 至 [LINE Developers Console](https://developers.line.biz/console/) 建立同一個 Provider 下的兩個 Channel：
-   * **Messaging API Channel**：取得 `Channel Secret`（`LINE_CHANNEL_SECRET`）、`Channel Access Token`（`LINE_CHANNEL_ACCESS_TOKEN`）與官方帳號基本 ID（`LINE_OA_BASIC_ID`，例：`@123abcde`）。
-   * **LINE Login Channel**：記下 `Channel ID`（`LINE_LOGIN_CHANNEL_ID`），於 **LIFF** 分頁新增 1 個 LIFF App（Size 選 `Full`，Scopes 勾選 `profile`、`openid`），取得 `LIFF_ID`。
+### 4. 建立 LINE 官方帳號與 LIFF App
+
+1. 至 [LINE Developers Console](https://developers.line.biz/console/) 於同一個 Provider 下建立兩個 Channel：
+   - **Messaging API Channel**：取得 `Channel Secret`（`LINE_CHANNEL_SECRET`）、`Channel Access Token`（`LINE_CHANNEL_ACCESS_TOKEN`）與官方帳號基本 ID（`LINE_OA_BASIC_ID`）。
+   - **LINE Login Channel**：取得 `Channel ID`（`LINE_LOGIN_CHANNEL_ID`），並於 **LIFF** 分頁新增 1 個 LIFF App（Size 選 `Full`，Scopes 勾選 `profile`、`openid`），取得 `LIFF_ID`。
 2. 在 Messaging API 設定頁中：
-   * 開啟 **Use webhook**，Webhook URL 填入 `https://<你的Vercel網域>/api/webhook`。
-   * 開啟 **Allow bot to join group chats**（啟用群組共好模式）。
-   * 關閉系統預設的 **Auto-reply messages**。
-3. 建立 3 格 Rich Menu（**本專案提供一鍵部署腳本，兩行指令搞定**）：
+   - 開啟 **Use webhook**，Webhook URL 設為 `https://<你的Vercel網域>/api/webhook`。
+   - 開啟 **Allow bot to join group chats**（啟用群組共好模式）。
+   - 關閉系統預設 **Auto-reply messages**。
+3. 使用內建腳本一鍵建立並部署 3 格 Rich Menu（請先於 `.env.local` 填入 `LINE_CHANNEL_ACCESS_TOKEN` 與 `LIFF_ID`）：
    ```bash
-   # 一、產生預設 Rich Menu 底圖（SVG 一律輸出；若已安裝 sharp 會同時輸出 PNG，否則依指引手動轉檔）
    npm run setup:richmenu:image
-
-   # 二、呼叫 LINE Messaging API 建立選單、上傳底圖並設為預設
    npm run setup:richmenu
    ```
-   執行前請確認 `.env.local` 已填妥 `LINE_CHANNEL_ACCESS_TOKEN` 與 `LIFF_ID`。腳本會自動完成「建立 Rich Menu → 上傳 `assets/richmenu.png` → 設為所有使用者預設」三步驟。對應格子動作：
-   * 左格（Message）：`我想寫今天的感恩日記`
-   * 中格（URI）：`https://liff.line.me/<你的LIFF_ID>`
-   * 右格（URI）：`https://liff.line.me/<你的LIFF_ID>/friends`
+   對應格子動作：
+   - 左格（Message）：`我想寫今天的感恩日記`
+   - 中格（URI）：`https://liff.line.me/<你的LIFF_ID>`
+   - 右格（URI）：`https://liff.line.me/<你的LIFF_ID>/friends`
 
-### 步驟 5：一鍵部署至 Vercel
+### 5. 部署至 Vercel 並執行健康檢查
 
-1. 將本專案 Push 到 GitHub，並於 [Vercel](https://vercel.com/) 匯入該 repo（Framework Preset：`Vite`）。
-2. 至 Vercel 專案的 **Settings → Environment Variables**，參考 `.env.example` 填入所有前端（`VITE_*`）與後端環境變數（記得將 `VITE_DEMO_MODE` 設為 `false`）。
-3. 部署完成後，將正式網址 `https://<你的Vercel網域>` 填回 LINE Login 的 **LIFF Endpoint URL**，並將 `https://<你的Vercel網域>/api/webhook` 填回 Messaging API 的 **Webhook URL** 按 Verify 驗證。
-
----
-
-### 步驟 6：部署後自檢（評審／維運用）
-
-部署完成後，開啟 `https://<你的Vercel網域>/api/health` 即可一次驗證：
-* 10 個關鍵環境變數是否設定（僅回傳是否 set 與頭尾各 4 碼預覽，不外洩金鑰）
-* Supabase 連線狀態與 `users` 表可讀性、往返延遲
-* Gemini API Key 是否可通（走免計費的 `models.get` 端點）
-* `data/quotes.json` 是否成功載入 40 句法語語料
-
-若全部通過會回傳 HTTP 200；任一失敗則回 HTTP 503 並於 JSON 指出故障欄位。
+1. 將專案匯入 [Vercel](https://vercel.com/)（Framework Preset 選 `Vite`）。
+2. 參考 [`.env.example`](.env.example) 於 **Settings → Environment Variables** 填入所有環境變數（正式環境請將 `VITE_DEMO_MODE` 設為 `false`）。
+3. 部署完成後，將正式網址填回 LINE Login 的 **LIFF Endpoint URL**，並驗證 Messaging API 的 **Webhook URL**。
+4. 開啟 `https://<你的Vercel網域>/api/health`，可一次確認環境變數、Supabase 連線、Gemini API 與法語語料庫狀態（全部正常回傳 HTTP 200）。
 
 ---
 
-## 評審與測試指令一覽
+## 內建指令與體驗模式
 
-* **私訊輸入 `/demo`**：自動載入過去 6 天模擬三好紀錄（連續 6 天）並綁定 1 位虛擬共好夥伴「晨光夥伴」（另可輸入邀請碼 `DEMO88` 測試新增第 2 位夥伴「暖陽夥伴」），接著輸入任一句感恩文字或語音並完成確認，即可立刻驗證「第 7 天里程碑法語卡解鎖」。
-* **私訊輸入 `寫今日感恩`**：立即觸發暖心提問與分段草稿狀態機（輸入片段 → 打「完成」→ 自選 1–5 心情 → 預覽卡片 → 確認儲存）。
-* **每日提醒**：於 LIFF「三好日曆」上方的提醒按鈕開關或選擇時段（6–23 點，預設 20 點），私訊「關閉提醒／開啟提醒」亦可開關。Vercel Hobby 方案每條排程一天僅能觸發一次，故 `vercel.json` 每個時段各設一條，推播會在所選的那一小時內送達。
-* **私訊傳送語音訊息**：由 Gemini 進行語音轉文字、三好分類與《佛光菜根譚》法語配對，並進入自選心情與預覽確認流程。
-* **群組／多人聊天室輸入 `加入共好`**：將已加好友的群組成員納入共好圈。
-* **群組／多人聊天室輸入 `/群組體驗`**：單人測試或評審驗收時，一鍵為群組加入 2 位虛擬共好夥伴並立即產生群組動態進度卡。
-* **群組／多人聊天室輸入 `今日進度`**：透過免費 Reply API 即時回覆動態進度條 Flex Message 卡片。
+- **私訊輸入 `/demo`**：自動建立過去 6 天模擬三好紀錄與虛擬共好夥伴「晨光夥伴」（另可輸入邀請碼 `DEMO88` 綁定第 2 位虛擬夥伴「暖陽夥伴」），接著輸入任一句文字或語音打卡，即可體驗「第 7 天里程碑法語卡解鎖」。
+- **私訊輸入 `寫今日感恩`**：觸發暖心提問與分段草稿流程（輸入片段 → 打「完成」→ 自選 1–5 心情 → 預覽卡片 → 確認儲存）。
+- **私訊傳送語音訊息**：由 Gemini 進行語音轉文字、三好分類與法語配對，並進入心情選擇與預覽確認流程。
+- **每日提醒設定**：於 LIFF「三好日曆」上方按鈕開關或選擇提醒時段（6–23 點），或直接私訊「開啟提醒／關閉提醒」。
+- **群組輸入 `加入共好`**：將已加好友的群組成員納入該群組共好圈。
+- **群組輸入 `/群組體驗`**：單人測試時一鍵加入 2 位虛擬夥伴並立即產生群組動態進度卡。
+- **群組輸入 `今日進度`**：透過 Reply API 即時回覆群組當日共好進度卡片。
